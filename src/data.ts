@@ -27,6 +27,9 @@ function client() {
   return clientRequest ??= import('@supabase/supabase-js').then(({ createClient }) => {
     if (!url || !key || !isPublicKey(key)) throw new Error('Supabase public configuration is missing or invalid.')
     return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } })
+  }).catch((error) => {
+    clientRequest = undefined
+    throw error
   })
 }
 

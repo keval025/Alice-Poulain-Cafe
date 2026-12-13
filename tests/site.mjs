@@ -24,18 +24,20 @@ try {
   await page.locator('h1').waitFor()
   await page.evaluate(() => document.fonts.ready)
   assert(await page.evaluate(() => [...document.fonts].every((font) => font.status === 'loaded')), 'Self-hosted fonts loaded')
-  for (const width of [320, 375, 390, 768, 1024, 1440, 1920]) {
+  const hero = page.locator('#home')
+  await page.getByRole('heading', { name: 'A Little Taste of Somewhere Lovely.' }).waitFor()
+  assert.equal(await hero.evaluate((element) => element.getAnimations({ subtree: true }).length), 0, 'Reduced motion skips the hero entrance')
+  await checkHeroImage(page, '/images/hero.webp')
+  const heroBounds = await hero.boundingBox()
+  assert(Math.abs(heroBounds.y + heroBounds.height - 900) < 2, 'Masthead and hero fill the desktop viewport')
+  for (const width of [320, 375, 390, 630, 631, 768, 920, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 })
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Horizontal overflow at ' + width + 'px')
   }
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.screenshot({ path: 'test-results/desktop-hero.png' })
   await capturePage(page, 'desktop')
-  await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') })
-  const accessibility = await page.evaluate(async () => (await window.axe.run()).violations.map(({ id, nodes }) => ({
-    id, targets: nodes.map((node) => node.target.join(' ')),
-  })))
-  assert.deepEqual(accessibility, [], 'Automated accessibility scan')
+  await checkAccessibility(page, 'desktop')
 
   await page.getByRole('button', { name: 'Pastries', exact: true }).click()
   assert.equal(await page.locator('.menu-row').count(), 2)
@@ -46,10 +48,21 @@ try {
   await page.getByRole('dialog', { name: 'Pain au Chocolat' }).waitFor()
   await page.keyboard.press('Escape')
   assert.equal(await item.evaluate((element) => element === document.activeElement), true)
-  await page.getByRole('searchbox').fill('no matching item')
+  const search = page.getByRole('searchbox', { name: 'Search the menu', exact: true })
+  await page.getByRole('button', { name: 'Clear menu search' }).click()
+  assert.equal(await search.inputValue(), '')
+  assert.equal(await search.evaluate((element) => element === document.activeElement), true)
+  await search.fill('no matching item')
   await page.getByText('No items match your search.').waitFor()
   await page.getByRole('button', { name: 'Show all items' }).click()
   assert.equal(await page.locator('.menu-row').count(), 6)
+  assert.equal(await search.evaluate((element) => element === document.activeElement), true)
+
+  const featured = page.locator('.favorite').getByText('Café Crème', { exact: true })
+  await featured.click()
+  await page.getByRole('dialog', { name: 'Café Crème' }).waitFor()
+  await page.keyboard.press('Escape')
+  assert(await featured.evaluate((element) => element.closest('button') === document.activeElement), 'Featured item dialog restores focus')
 
   await page.getByRole('button', { name: /Enlarge a corner/i }).click()
   const lightbox = page.getByRole('dialog', { name: 'gallery lightbox' })
@@ -72,8 +85,12 @@ try {
   await mobile.goto(origin)
   await mobile.locator('h1').waitFor()
   await mobile.evaluate(() => document.fonts.ready)
+  await checkHeroImage(mobile, '/images/hero-small.webp')
+  const mobileMenuAction = await mobile.getByRole('link', { name: 'Explore Our Menu' }).boundingBox()
+  assert(mobileMenuAction.height >= 44 && mobileMenuAction.y + mobileMenuAction.height < 844, 'Mobile CTA is touch sized and above the fold')
   await mobile.screenshot({ path: 'test-results/mobile-hero.png' })
   await capturePage(mobile, 'mobile')
+  await checkAccessibility(mobile, 'mobile')
   await mobile.getByRole('button', { name: 'Open navigation' }).click()
   const navigation = mobile.getByRole('dialog', { name: 'navigation' })
   await navigation.getByRole('link', { name: 'Gallery' }).click()
@@ -91,17 +108,22 @@ try {
   await mobile.getByRole('button', { name: 'Close gallery lightbox' }).tap()
 
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await page.evaluate(() => localStorage.removeItem('alice-welcome'))
   await page.goto(origin)
-  await page.locator('.preloader').waitFor()
-  await page.locator('.preloader').waitFor({ state: 'detached' })
+  await hero.locator('h1').waitFor()
+  const entrance = await hero.locator('.hero-line > span').evaluate((element) => getComputedStyle(element).animationName)
+  assert.equal(entrance, 'hero-type')
+  await hero.evaluate((element) => Promise.all(element.getAnimations({ subtree: true }).map((animation) => animation.finished)))
+  const heroAction = page.getByRole('link', { name: 'Explore Our Menu' })
+  await heroAction.hover({ position: { x: 20, y: 15 } })
+  assert.notEqual(await heroAction.evaluate((element) => getComputedStyle(element).getPropertyValue('--magnet-x')), '')
+  await page.mouse.move(0, 0)
+  assert.equal(await heroAction.evaluate((element) => getComputedStyle(element).getPropertyValue('--magnet-x')), '')
+  await page.evaluate(() => scrollTo({ top: 180, behavior: 'instant' }))
+  await page.waitForFunction(() => Number.parseFloat(document.querySelector('.hero-media').style.getPropertyValue('--hero-parallax')) > 0)
   await page.getByRole('button', { name: 'Pause marquee' }).click()
   await page.getByRole('button', { name: 'Play marquee' }).waitFor()
-  await page.locator('.moment').nth(1).evaluate((element) => element.scrollIntoView({ block: 'center', behavior: 'instant' }))
-  await page.locator('.experience[data-moment="1"]').waitFor()
-  await page.reload()
-  assert.equal(await page.locator('.preloader').count(), 0)
-  console.log('Seven viewport widths, menu, lightbox keyboard and swipe, mobile navigation, map, marquee, preloader, and axe checks passed.')
+  assert.equal(await page.locator('.experience .moment').count(), 3, 'All three images are included in the café photo essay')
+  console.log('Ten viewport widths, hero entrance and motion, menu and featured items, lightbox keyboard and swipe, mobile navigation, map, marquee, and axe checks passed.')
   await checkSupabase()
 } finally {
   await browser.close()
@@ -114,6 +136,26 @@ async function capturePage(page, name) {
     return image.decode()
   })))
   await page.screenshot({ path: 'test-results/' + name + '.png', fullPage: true })
+}
+
+async function checkHeroImage(page, expectedPath) {
+  const image = await page.locator('.hero-media img').evaluate(async (element) => {
+    await element.decode()
+    const requests = performance.getEntriesByType('resource')
+      .filter((entry) => /\/images\/hero(?:-small)?\.webp$/.test(entry.name))
+      .map((entry) => ({ path: new URL(entry.name).pathname, initiator: entry.initiatorType }))
+    return { path: new URL(element.currentSrc).pathname, requests }
+  })
+  assert.equal(image.path, expectedPath, 'The hero uses the crop for the initial viewport')
+  assert.deepEqual(image.requests, [{ path: expectedPath, initiator: 'link' }], 'Only the matching crop is fetched by the preload')
+}
+
+async function checkAccessibility(page, view) {
+  await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') })
+  const violations = await page.evaluate(async () => (await window.axe.run()).violations.map(({ id, nodes }) => ({
+    id, targets: nodes.map((node) => node.target.join(' ')),
+  })))
+  assert.deepEqual(violations, [], 'Automated accessibility scan for ' + view)
 }
 
 async function checkSupabase() {

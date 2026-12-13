@@ -12,6 +12,8 @@
     <meta property="og:image" content="/images/hero.webp" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" as="image" href="/images/hero-small.webp" media="(max-width: 630px)" fetchpriority="high" />
+    <link rel="preload" as="image" href="/images/hero.webp" media="(width > 630px)" fetchpriority="high" />
     <script type="application/ld+json">
       {"@context":"https://schema.org","@type":"CafeOrCoffeeShop","name":"Alice Poulain Cafe","address":{"@type":"PostalAddress","streetAddress":"2214 S 1st St","addressLocality":"Austin","addressRegion":"TX","postalCode":"78704","addressCountry":"US"},"priceRange":"$10–20 per person","sameAs":["https://www.instagram.com/alicepoulaincafe"]}
     </script>

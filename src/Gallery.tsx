@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, ArrowUpRight, Instagram, Maximize2 } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Instagram, Maximize2 } from 'lucide-react'
 import { cafe, instagramPhotos, type Photo } from './content'
 import { type useGallery } from './data'
-import { Action, Eyebrow, Modal } from './ui'
+import { Eyebrow, Modal } from './ui'
 
 type GallerySource = ReturnType<typeof useGallery>
 
@@ -36,8 +36,8 @@ function Lightbox({ items, index, change, close }: { items: Photo[]; index: numb
 
 export function Gallery({ gallery }: { gallery: GallerySource }) {
   const [selected, setSelected] = useState<number>()
-  return <section className="gallery section-space wrap" id="gallery">
-    <div className="gallery-head"><div><Eyebrow>In pictures</Eyebrow><h2>Little Café <em>Moments.</em></h2></div>
+  return <section className="gallery section-space wrap" id="gallery" aria-labelledby="gallery-title">
+    <div className="section-heading gallery-head"><div><Eyebrow>In pictures</Eyebrow><h2 id="gallery-title">The café <em>in frames.</em></h2></div>
       {gallery.status === 'demo' && <span className="sample-note">Illustrative photography</span>}
     </div>
     {gallery.status === 'loading' && <p role="status">Loading photographs…</p>}
@@ -56,15 +56,12 @@ export function Gallery({ gallery }: { gallery: GallerySource }) {
 
 export function InstagramSection({ gallery }: { gallery: GallerySource }) {
   const curated = gallery.status === 'ready' && gallery.items.length ? gallery.items : instagramPhotos
-  return <section className="instagram section-space wrap" aria-labelledby="instagram-title">
-    <div className="instagram-heading"><Instagram size={24} strokeWidth={1.3} /><h2 id="instagram-title">A Little More <em>Alice.</em></h2>
-      <a className="text-link" href={cafe.instagram} target="_blank" rel="noreferrer">@alicepoulaincafe</a>
+  return <section className="instagram wrap" aria-labelledby="instagram-title">
+    <div className="instagram-heading"><h2 id="instagram-title">Find us on <em>Instagram.</em></h2>
+      <a className="text-link" href={cafe.instagram} target="_blank" rel="noreferrer"><Instagram size={18} aria-hidden="true" /> @alicepoulaincafe</a>
     </div>
     <div className="instagram-grid">{curated.slice(0, 4).map((photo, index) =>
-      <a key={photo.src + index} href={cafe.instagram} target="_blank" rel="noreferrer" aria-label={'Visit Alice Poulain Cafe on Instagram · ' + photo.alt}>
-        <img src={photo.src} alt={photo.alt} loading="lazy" width="400" height="400" /><span><ArrowUpRight size={24} /></span>
-      </a>
+      <img key={photo.src + index} src={photo.src} alt="" loading="lazy" width="400" height="400" />
     )}</div>
-    <Action href={cafe.instagram} variant="text" external>Follow Our Little Corner</Action>
   </section>
 }
