@@ -55,20 +55,15 @@
 
 .visit { background-color: #e6e6d7; border-top: 1px solid #91957d; }
 .visit-spread { align-items: stretch; row-gap: clamp(1.5rem, 4vw, 3.5rem); }
-.visit-heading { grid-column: 1 / 7; align-self: center; }
+.visit-heading { grid-column: 1 / 5; align-self: center; }
 .visit-heading h2 { margin-top: var(--space-2); font-size: clamp(3rem, 1.95rem + 4.1vw, 6.65rem); text-wrap: initial; }
 .visit-heading h2 em { display: block; }
-.visit-note { display: inline-block; margin-top: var(--space-4); color: var(--burgundy); font: italic 550 clamp(1.55rem, 2.8vw, 2.8rem)/1.05 var(--serif); transform: rotate(-5deg); }
-.visit-postcard { position: relative; grid-column: 7 / -1; align-self: center; transform: rotate(2deg); margin: var(--space-2); }
-.visit-postcard img { height: auto; aspect-ratio: 1.82; object-position: 48% 51%; }
-.visit-postcard figcaption { padding-top: var(--space-1); color: var(--muted); font-size: var(--type-small); }
-.stamp { position: absolute; inset: var(--space-3) var(--space-3) auto auto; display: grid; justify-items: center; gap: .2rem; padding: .3rem .4rem; border: 1px dashed currentColor; color: var(--burgundy); background: var(--cream); transform: rotate(4deg); font: 700 .67rem/1 var(--sans); letter-spacing: .12em; }
-.stamp .monogram { width: 2.3rem; font-size: 1.45rem; }
 .visit-copy { grid-column: 1 / 4; }
 .visit-hours { grid-column: 4 / 8; }
 .visit-copy, .visit-hours { padding-top: var(--space-3); border-top: 3px double #91957d; }
 .visit-copy h3, .visit-hours h3 { margin-bottom: var(--space-2); font-size: var(--type-subhead); line-height: 1; }
 .visit-copy address { margin-bottom: var(--space-1); }
+.visit-copy address span { display: block; }
 .visit-copy p, .visit-hours small { color: var(--muted); }
 .visit-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin-top: var(--space-3); }
 .visit-actions .text-link, .visit-hours .text-link { min-height: var(--touch); font-size: var(--type-small); }
@@ -132,8 +127,6 @@
   .favorites-grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
   .favorite:nth-child(even) { margin: 0 0 0 clamp(0rem, 5vw, 2rem); }
   .favorite:nth-child(even) .favorite-photo { aspect-ratio: 1.35; }
-  .visit-postcard { margin: 0 var(--space-2); }
-  .visit-postcard img { aspect-ratio: 1.65; }
   .footer-top { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
   .footer-links { grid-row: 2; grid-column: 1 / -1; justify-content: start; }
 }

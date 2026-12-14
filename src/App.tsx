@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { ArrowDownRight, ArrowUp, ArrowUpRight, Instagram, MapPin, Menu, Pause, Play } from 'lucide-react'
-import { cafe, links, photos } from './content'
+import { cafe, cafeAddress, links, photos } from './content'
 import { useGallery, useMenu } from './data'
 import { Action, Eyebrow, Monogram, Modal, RevealLines, Wordmark } from './ui'
 import { MenuSection, Favorites } from './Menu'
@@ -8,6 +8,7 @@ import { Gallery, InstagramSection } from './Gallery'
 import { Hero } from './Hero'
 import { useEditorialReveals, useMotionMode, usePageMotion, type SectionId } from './motion'
 import { Experience } from './Experience'
+import { Postcard } from './Postcard'
 
 function Header({ headerRef, scrolled, active }: { headerRef: RefObject<HTMLElement | null>; scrolled: boolean; active: SectionId }) {
   const [open, setOpen] = useState(false)
@@ -83,14 +84,6 @@ function Story() {
   </section>
 }
 
-function Postcard() {
-  return <figure className="visit-postcard photo-plate">
-    <img src="/images/austin-postcard.webp" alt="Illustration of the Austin skyline across Lady Bird Lake at sunset" loading="lazy" width="1000" height="667" />
-    <figcaption>Lady Bird Lake · Austin, Texas</figcaption>
-    <span className="stamp" aria-hidden="true"><Monogram /><span>ATX</span></span>
-  </figure>
-}
-
 function Visit() {
   const [map, setMap] = useState(false)
   return <section className="visit section-space paper" id="visit" tabIndex={-1} aria-labelledby="visit-title">
@@ -98,14 +91,13 @@ function Visit() {
       <div className="visit-heading">
         <Eyebrow>Visit us · Austin, Texas</Eyebrow>
         <h2 id="visit-title"><RevealLines first="Find us on" second={<em>South First.</em>} /></h2>
-        <p className="visit-note" aria-hidden="true">With love, from Austin.</p>
       </div>
       <Postcard />
       <div className="visit-copy">
         <h3>Address</h3>
-        <address><strong>Alice Poulain Cafe</strong><br />2214 S 1st St<br />Austin, TX 78704<br />United States</address>
+        <address><strong>{cafe.name}</strong>{cafeAddress.map(line => <span key={line}>{line}</span>)}</address>
         <p>$10–20 per person</p>
-        <div className="visit-actions"><Action href={cafe.directions} external>Get Directions</Action><a className="text-link" href={cafe.instagram} target="_blank" rel="noreferrer"><Instagram size={17} /> Instagram</a></div>
+        <div className="visit-actions"><a className="text-link" href={cafe.instagram} target="_blank" rel="noreferrer"><Instagram size={17} /> Instagram</a></div>
       </div>
       <div className="visit-hours" data-time-zone={cafe.timeZone}>
         <h3>Opening hours</h3>
@@ -149,6 +141,13 @@ export default function App() {
   const mode = useMotionMode()
   const navigation = usePageMotion(main, header, progress, mode)
   useEditorialReveals(main, mode)
+  useLayoutEffect(() => {
+    // React may mount after the browser's initial fragment lookup.
+    const entry = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
+    if (entry?.type === 'navigate' && location.hash && scrollY === 0) {
+      document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: 'start', behavior: 'instant' })
+    }
+  }, [])
 
   return <>
     <a className="skip" href="#main">Skip to main content <ArrowDownRight size={15} /></a>

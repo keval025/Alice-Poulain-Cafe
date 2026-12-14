@@ -137,6 +137,7 @@ try {
   assert.equal(await instagram.getByRole('link', { name: '@alicepoulaincafe' }).getAttribute('href'), 'https://www.instagram.com/alicepoulaincafe')
   await page.locator('.gallery-spread').first().screenshot({ path: 'test-results/gallery-desktop.png' })
 
+  await checkPostcard(page)
   // Confirm the map only loads after interaction without depending on third-party availability.
   await page.route('https://maps.google.com/**', (route) => route.fulfill({ contentType: 'text/html', body: '<title>Map fixture</title>' }))
   await page.getByRole('button', { name: 'Load Google Map' }).click()
@@ -154,6 +155,13 @@ try {
   await mobile.screenshot({ path: 'test-results/mobile-hero.png' })
   await capturePage(mobile, 'mobile')
   await checkAccessibility(mobile, 'mobile')
+  const mobilePostcard = mobile.getByRole('region', { name: 'With Love, From Austin.' })
+  const mobileFlip = mobilePostcard.getByRole('button', { name: 'Read the postcard' })
+  await mobileFlip.tap()
+  await mobilePostcard.locator('.postcard-back').getByText('2214 S 1st St').waitFor()
+  assert.equal(await mobileFlip.count(), 0, 'The flip control indicates that the reverse is showing')
+  await mobilePostcard.locator('.postcard-card').screenshot({ path: 'test-results/postcard-mobile.png' })
+  await mobilePostcard.getByRole('button', { name: 'Show postcard front' }).tap()
   const mobileChapters = mobile.locator('.essay-chapter')
   assert.equal(await mobileChapters.count(), 4)
   const mobileLayout = await mobileChapters.first().evaluate(chapter => ({
@@ -248,6 +256,17 @@ try {
   await page.getByRole('button', { name: 'Pause marquee' }).click()
   await page.getByRole('button', { name: 'Play marquee' }).waitFor()
   await checkScrollEssay(page)
+  const postcardStage = page.locator('.postcard-stage')
+  await postcardStage.hover({ position: { x: 30, y: 30 } })
+  await page.waitForFunction(() => Number.parseFloat(document.querySelector('.postcard-stage').style.getPropertyValue('--pointer-x')) < 0)
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('.postcard-tilt')).transform !== 'matrix(1, 0, 0, 1, 0, 0)' &&
+    getComputedStyle(document.querySelector('.postcard-tilt')).transform !== 'none')
+  await page.mouse.move(0, 0)
+  assert.equal(await postcardStage.getAttribute('data-pointer-active'), null)
+  await page.getByRole('button', { name: 'Read the postcard' }).click()
+  assert.match(await page.locator('.postcard-card').evaluate(element => getComputedStyle(element).transitionProperty), /transform/)
+  await page.locator('.postcard-card').evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished)))
+  await page.getByRole('button', { name: 'Show postcard front' }).click()
   const galleryButton = page.getByRole('button', { name: /Enlarge a corner/i })
   await galleryButton.hover()
   await page.waitForFunction(() => document.querySelector('.gallery-grid button')?.hasAttribute('data-pointer-active'))
@@ -263,11 +282,93 @@ try {
   await lightbox.waitFor({ state: 'hidden' })
   await checkLimitedMotion()
   assert.deepEqual(errors, [], 'Full-motion runtime and local resource errors')
-  console.log('Ten viewport widths, native navigation, reduced and limited motion, menu, photo reveals, responsive gallery images, lightbox focus, zoom, swipe, map, marquee, and axe checks passed.')
+  console.log('Ten viewport widths, motion preferences, menu, story, gallery, postcard flip, tilt, clipboard, share, map, and axe checks passed.')
   await checkSupabase()
 } finally {
   await browser.close()
   await server.close()
+}
+
+async function checkPostcard(page) {
+  const postcard = page.getByRole('region', { name: 'With Love, From Austin.' })
+  const stage = postcard.locator('.postcard-stage')
+  const face = postcard.locator('.postcard-card')
+  const flip = postcard.locator('.postcard-turn')
+  const front = postcard.locator('.postcard-front')
+  const back = postcard.locator('.postcard-back')
+  assert.equal(await front.getAttribute('aria-hidden'), 'false')
+  assert.equal(await back.getAttribute('inert'), '')
+  await front.locator('img').evaluate(image => image.decode())
+  await stage.screenshot({ path: 'test-results/postcard-front.png' })
+
+  await flip.focus()
+  await page.keyboard.press('Enter')
+  assert.equal(await flip.getAttribute('aria-expanded'), 'true')
+  assert(await flip.evaluate(button => document.activeElement === button))
+  assert.equal(await front.getAttribute('inert'), '')
+  assert.equal(await back.getAttribute('aria-hidden'), 'false')
+  await back.getByText('2214 S 1st St').waitFor()
+  await back.getByText('Austin, TX 78704').waitFor()
+  await back.getByText('United States').waitFor()
+  assert.equal(await face.evaluate(element => getComputedStyle(element).transform), 'none')
+  await stage.screenshot({ path: 'test-results/postcard-back.png' })
+  await checkAccessibility(page, 'postcard reverse')
+  await page.keyboard.press('Space')
+  assert.equal(await flip.getAttribute('aria-expanded'), 'false')
+  assert.match(await postcard.getByRole('link', { name: 'Get Directions' }).getAttribute('href'), /google\.com\/maps\/dir/)
+
+  await page.evaluate(() => {
+    window.postcardCopied = []
+    window.postcardShares = []
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
+      writeText: async value => { window.postcardCopied.push(value) },
+    } })
+    Object.defineProperty(navigator, 'share', { configurable: true, writable: true, value: undefined })
+    Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => true })
+  })
+  const copy = postcard.getByRole('button', { name: 'Copy Address' })
+  const share = postcard.getByRole('button', { name: 'Share Cafe' })
+  const status = postcard.getByRole('status')
+  await copy.click()
+  await status.getByText('Address copied.').waitFor()
+  assert.deepEqual(await page.evaluate(() => window.postcardCopied), ['2214 S 1st St\nAustin, TX 78704\nUnited States'])
+  await share.click()
+  await status.getByText('Café link copied.').waitFor()
+  assert.equal(await page.evaluate(() => window.postcardCopied.at(-1)), origin + '#visit')
+
+  await page.evaluate(() => { navigator.share = async data => { window.postcardShares.push(data) } })
+  await share.click()
+  assert.deepEqual(await page.evaluate(() => window.postcardShares), [{
+    title: 'Alice Poulain Cafe', text: '2214 S 1st St, Austin, TX 78704, United States', url: origin + '#visit',
+  }])
+  await page.evaluate(() => { navigator.share = async () => { throw new DOMException('Canceled', 'AbortError') } })
+  await share.click()
+  assert.equal(await page.evaluate(() => window.postcardCopied.length), 2, 'Canceling native sharing does not copy a link')
+
+  await page.evaluate(() => {
+    navigator.share = async () => { throw new DOMException('Unavailable', 'NotAllowedError') }
+    navigator.clipboard.writeText = async () => { throw new DOMException('Denied', 'NotAllowedError') }
+  })
+  await share.click()
+  await status.getByText('Copy the café link from the field below.').waitFor()
+  const link = postcard.getByRole('textbox', { name: 'Café link', exact: true })
+  assert.equal(await link.inputValue(), origin + '#visit')
+  await page.waitForFunction(() => {
+    const input = document.querySelector('.postcard-manual-copy input')
+    return input === document.activeElement && input.selectionEnd === input.value.length
+  })
+  await copy.click()
+  await postcard.getByRole('textbox', { name: 'Address', exact: true }).waitFor()
+  assert.equal(await postcard.getByRole('textbox', { name: 'Address', exact: true }).inputValue(),
+    '2214 S 1st St, Austin, TX 78704, United States')
+
+  const shared = await browser.newPage({ reducedMotion: 'reduce' })
+  try {
+    await shared.goto(origin + '#visit')
+    await shared.waitForFunction(() => Math.abs(document.querySelector('#visit').getBoundingClientRect().top) < 150)
+  } finally {
+    await shared.close()
+  }
 }
 
 async function checkScrollEssay(page) {

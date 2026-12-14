@@ -260,7 +260,7 @@ export function useScrollEssay(sectionRef: RefObject<HTMLElement | null>, mode: 
   }, [mode, sectionRef])
 }
 
-export function usePointerMotion<T extends HTMLElement>(effect: 'magnet' | 'cue') {
+export function usePointerMotion<T extends HTMLElement>(effect: 'magnet' | 'cue' | 'tilt') {
   const pointer = useRef<{ target: T; rect: DOMRect; scrollX: number; scrollY: number } | null>(null)
   const position = useRef({ x: 0, y: 0 })
   const frame = useRef(0)
@@ -306,8 +306,16 @@ export function usePointerMotion<T extends HTMLElement>(effect: 'magnet' | 'cue'
       const { target, rect, scrollX, scrollY } = tracked
       const x = position.current.x - rect.left + window.scrollX - scrollX
       const y = position.current.y - rect.top + window.scrollY - scrollY
-      target.style.setProperty('--pointer-x', (effect === 'magnet' ? Math.max(-6, Math.min(6, (x / rect.width - .5) * 12)) : x) + 'px')
-      target.style.setProperty('--pointer-y', (effect === 'magnet' ? Math.max(-4, Math.min(4, (y / rect.height - .5) * 8)) : y) + 'px')
+      if (effect === 'cue') {
+        target.style.setProperty('--pointer-x', x + 'px')
+        target.style.setProperty('--pointer-y', y + 'px')
+      } else {
+        const horizontal = Math.max(-1, Math.min(1, x / rect.width * 2 - 1))
+        const vertical = Math.max(-1, Math.min(1, y / rect.height * 2 - 1))
+        const unit = effect === 'tilt' ? 'deg' : 'px'
+        target.style.setProperty('--pointer-x', horizontal * 6 + unit)
+        target.style.setProperty('--pointer-y', vertical * 4 + unit)
+      }
       target.dataset.pointerActive = ''
     })
   }

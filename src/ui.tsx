@@ -6,9 +6,13 @@ export function Monogram() {
   return <span className="monogram" aria-hidden="true"><span>A</span><span>P</span></span>
 }
 
+export function WordmarkLockup() {
+  return <><span className="brand-name">Alice <i>Poulain</i></span>{' '}<small>Café</small></>
+}
+
 export function Wordmark({ footer = false, current = false }: { footer?: boolean; current?: boolean }) {
   return <a className={footer ? 'brand brand-footer' : 'brand'} href="#home" aria-current={current ? 'location' : undefined}>
-    <span className="brand-name">Alice <i>Poulain</i></span>{' '}<small>Café</small><span className="sr-only">, home</span>
+    <WordmarkLockup /><span className="sr-only">, home</span>
   </a>
 }
 

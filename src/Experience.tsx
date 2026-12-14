@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useRef } from 'react'
 import { ArrowDownRight } from 'lucide-react'
 import { photos } from './content'
 import { useScrollEssay, type MotionMode } from './motion'
@@ -42,13 +42,6 @@ const chapters = [
 
 export function Experience({ mode }: { mode: MotionMode }) {
   const section = useRef<HTMLElement>(null)
-  useLayoutEffect(() => {
-    // The section may mount after the browser's initial fragment lookup.
-    const entry = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
-    if (entry?.type === 'navigate' && location.hash === '#cafe-moments' && scrollY === 0) {
-      section.current?.scrollIntoView({ block: 'start', behavior: 'instant' })
-    }
-  }, [])
   useScrollEssay(section, mode)
 
   return <section ref={section} id="cafe-moments" className="experience" tabIndex={-1} aria-labelledby="experience-title">
