@@ -1,6 +1,6 @@
 # Alice Poulain Cafe
 
-An editorial café website built with React, TypeScript, and Vite. The application uses browser-native scroll, CSS and Web Animations for motion, Lucide for icons, and the Supabase JavaScript client for optional read-only data.
+An editorial café website built with React, TypeScript, and Vite. The application uses browser-native scroll, CSS and Web Animations for most motion, Lucide for icons, and the Supabase JavaScript client for optional read-only data.
 
 ## Development
 
@@ -20,10 +20,13 @@ Use Node.js 24 or later. In Windows PowerShell, use `npm.cmd` in place of `npm` 
 ## Source and assets
 
 - `src/App.tsx` renders the navigation, hero, story, scroll experience, postcard, visit information, and footer.
-- `src/Menu.tsx` and `src/Gallery.tsx` provide the interactive menu, featured items, lightbox, and Instagram links.
+- `src/Menu.tsx`, `src/MenuPreview.tsx`, and `src/menu.css` provide the menu filters, desktop photo preview, featured items, and item detail dialog.
+- `src/Gallery.tsx` and `src/gallery.css` lay out the gallery and curated Instagram strip. `src/GalleryImage.tsx` handles responsive sources and failed images. `src/Lightbox.tsx` handles full-screen browsing, zoom, and swipe gestures.
 - `src/ui.tsx` contains shared controls and the accessible native dialog. `src/styles.css` contains the design tokens and responsive layout.
+- `src/motion.ts` and `src/motion.css` provide shared reveal, navigation, and pointer behavior. `src/scrollEssay.ts` contains the desktop photo essay timeline, loaded on demand with GSAP ScrollTrigger.
 - `src/content.ts` contains business details, sample menu content, and image references. Published hours come from the café’s [Toast listing](https://toast.app/r/alice-poulain-cafe-2214-south-1st-street/order). Holiday changes can be confirmed there.
 - `public/images/` contains generated WebP placeholders. Replace `hero.webp`, `hero-small.webp`, `window.webp`, `coffee.webp`, `pastry.webp`, `pour.webp`, `gallery-room.webp`, `espresso.webp`, `powdered-pastries.webp`, and `shared-coffee.webp` with approved café photography. The postcard uses an illustrated Austin view in `austin-postcard.webp`. Update image descriptions in `src/content.ts` and the postcard when replacing images. Keep the hero filenames for social sharing metadata.
+- `public/images/gallery/` contains 360-pixel WebP variants of the bundled gallery and Instagram assets. Update these alongside their originals and update the intrinsic dimensions in `src/GalleryImage.tsx` when replacing the bundled photos. A configured gallery uses the supplied image files.
 - Cormorant Garamond and DM Sans are self-hosted under their SIL Open Font Licenses in `public/fonts/`.
 
 ## Supabase
@@ -38,6 +41,8 @@ The data adapter in `src/data.ts` expects these field names. Adjust the explicit
 | Gallery | `id`, `sort_order`, `image_path`, `alt`, `caption` |
 
 Photo paths may be HTTPS URLs or object paths in the configured public Storage bucket. Keep secret and service-role keys in server-side configuration.
+
+The menu builds its dietary filter from the labels supplied in `dietary`. Desktop previews load near the menu and crossfade after the incoming photo decodes. The mobile detail sheet requests its photograph on open.
 
 ## Deployment
 

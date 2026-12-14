@@ -1,43 +1,18 @@
-import type { PointerEvent, ReactNode } from 'react'
 import { ArrowDown } from 'lucide-react'
-import { Action } from './ui'
-
-function HeroAction({ href, children, secondary = false }: {
-  href: string
-  children: ReactNode
-  secondary?: boolean
-}) {
-  function followPointer(event: PointerEvent<HTMLSpanElement>) {
-    if (event.pointerType !== 'mouse' || !matchMedia('(min-width: 821px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) return
-
-    const target = event.currentTarget
-    const bounds = target.getBoundingClientRect()
-    const horizontal = (event.clientX - bounds.left) / bounds.width - .5
-    const vertical = (event.clientY - bounds.top) / bounds.height - .5
-    target.style.setProperty('--magnet-x', horizontal * 12 + 'px')
-    target.style.setProperty('--magnet-y', vertical * 8 + 'px')
-  }
-
-  return <span className="hero-magnet" onPointerMove={followPointer} onPointerLeave={(event) => {
-    event.currentTarget.style.removeProperty('--magnet-x')
-    event.currentTarget.style.removeProperty('--magnet-y')
-  }}>
-    <Action href={href} variant={secondary ? 'outline' : 'solid'} downward={!secondary}>{children}</Action>
-  </span>
-}
+import { MagneticAction } from './ui'
 
 export function Hero() {
-  return <section className="hero" id="home" aria-labelledby="hero-title">
+  return <section className="hero" id="home" tabIndex={-1} aria-labelledby="hero-title">
     <div className="wrap hero-content">
       <p className="hero-location">Austin, Texas — South 1st Street</p>
       <h1 id="hero-title">
-        <span className="hero-line"><span>A Little Taste</span></span>{' '}
-        <span className="hero-line"><em>of Somewhere Lovely.</em></span>
+        <span className="hero-line motion-line"><span>A Little Taste</span></span>{' '}
+        <span className="hero-line motion-line"><em>of Somewhere Lovely.</em></span>
       </h1>
       <p className="hero-intro">Coffee, conversation, and slow moments in the heart of Austin.</p>
       <div className="hero-actions">
-        <HeroAction href="#menu">Explore Our Menu</HeroAction>
-        <HeroAction href="#visit" secondary>Come Say Bonjour</HeroAction>
+        <MagneticAction href="#menu" downward>Explore Our Menu</MagneticAction>
+        <MagneticAction href="#visit" variant="outline">Come Say Bonjour</MagneticAction>
       </div>
     </div>
     <figure className="hero-figure">

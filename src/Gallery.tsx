@@ -1,67 +1,80 @@
 import { useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, Instagram, Maximize2 } from 'lucide-react'
-import { cafe, instagramPhotos, type Photo } from './content'
+import { Instagram, Maximize2 } from 'lucide-react'
+import { cafe, instagramPhotos } from './content'
 import { type useGallery } from './data'
-import { Eyebrow, Modal } from './ui'
+import { Eyebrow, RevealLines } from './ui'
+import { usePointerMotion } from './motion'
+import { GalleryImage } from './GalleryImage'
+import { Lightbox } from './Lightbox'
+import './gallery.css'
 
 type GallerySource = ReturnType<typeof useGallery>
 
-function Lightbox({ items, index, change, close }: { items: Photo[]; index: number; change: (index: number) => void; close: () => void }) {
-  const start = useRef<number | null>(null)
-  const current = items[index]
-  const move = (by: number) => change((index + by + items.length) % items.length)
-  return <Modal label="gallery lightbox" onClose={close} className="lightbox" onKeyDown={(event) => {
-      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-        event.preventDefault()
-        move(event.key === 'ArrowLeft' ? -1 : 1)
-      }
-    }}>
-    <div className="lightbox-body" onTouchStart={(event) => { start.current = event.changedTouches[0].clientX }}
-    onTouchEnd={(event) => {
-      const initial = start.current
-      start.current = null
-      if (initial === null) return
-      const distance = event.changedTouches[0].clientX - initial
-      if (Math.abs(distance) > 45) move(distance > 0 ? -1 : 1)
-    }}>
-      <img key={current.src} src={current.src} alt={current.alt} />
-      <div className="lightbox-controls">
-        <button type="button" className="icon-button" onClick={() => move(-1)} aria-label="Previous photograph" disabled={items.length < 2}><ArrowLeft /></button>
-        <p aria-live="polite">{current.caption || current.alt} <small>{index + 1} / {items.length}</small></p>
-        <button type="button" className="icon-button" onClick={() => move(1)} aria-label="Next photograph" disabled={items.length < 2}><ArrowRight /></button>
-      </div>
-    </div>
-  </Modal>
-}
+const spreadSize = 4
+const cinematicSizes = '(max-width: 1510px) 90vw, 1360px'
+const printSizes = '(max-width: 580px) 45vw, (max-width: 1510px) 48vw, 640px'
 
 export function Gallery({ gallery }: { gallery: GallerySource }) {
-  const [selected, setSelected] = useState<number>()
-  return <section className="gallery section-space wrap" id="gallery" aria-labelledby="gallery-title">
-    <div className="section-heading gallery-head"><div><Eyebrow>In pictures</Eyebrow><h2 id="gallery-title">The café <em>in frames.</em></h2></div>
-      {gallery.status === 'demo' && <span className="sample-note">Illustrative photography</span>}
+  const [viewer, setViewer] = useState<{ index: number; open: boolean }>()
+  const section = useRef<HTMLElement>(null)
+  const pointer = usePointerMotion<HTMLButtonElement>('cue')
+  const spreads = Array.from({ length: Math.ceil(gallery.items.length / spreadSize) }, (_, number) =>
+    gallery.items.slice(number * spreadSize, (number + 1) * spreadSize))
+
+  return <section className="gallery section-space paper" id="gallery" tabIndex={-1} aria-labelledby="gallery-title" ref={section}>
+    <div className="wrap">
+      <div className="section-heading gallery-head">
+        <div><Eyebrow>In pictures</Eyebrow><h2 id="gallery-title"><RevealLines first="The café" second={<em>in frames.</em>} /></h2></div>
+        {gallery.status === 'demo' && <span className="sample-note">Illustrative photography · Development placeholders</span>}
+      </div>
+      {gallery.status === 'loading' && <p role="status">Loading photographs…</p>}
+      {gallery.status === 'error' && <div className="gallery-status">
+        <p role="status">The gallery is temporarily unavailable.</p>
+        <button className="text-button" type="button" onClick={() => {
+          section.current?.focus({ preventScroll: true })
+          gallery.retry()
+        }}>Try again</button>
+      </div>}
+      {gallery.status === 'ready' && gallery.items.length === 0 && <p role="status">Photographs will appear here soon.</p>}
+      <div className="gallery-grid">
+        {spreads.map((spread, number) => <div className="gallery-spread" key={number}>
+          {spread.map((photo, position) => {
+            const index = number * spreadSize + position
+            return <figure className="gallery-frame" key={photo.src + index}>
+              <button type="button" aria-haspopup="dialog" aria-label={'Enlarge ' + (photo.caption || photo.alt)} {...pointer}
+                onClick={(event) => {
+                  event.currentTarget.focus({ preventScroll: true })
+                  setViewer({ index, open: true })
+                }}>
+                <GalleryImage photo={photo} sizes={position === 0 ? cinematicSizes : printSizes} />
+                <span className="gallery-pointer" aria-hidden="true" />
+                <span className="gallery-expand" aria-hidden="true"><Maximize2 size={18} /></span>
+              </button>
+              {photo.caption && <figcaption>{photo.caption}</figcaption>}
+            </figure>
+          })}
+        </div>)}
+      </div>
     </div>
-    {gallery.status === 'loading' && <p role="status">Loading photographs…</p>}
-    {gallery.status === 'error' && <p role="status">The gallery is temporarily unavailable. <button className="text-button" type="button" onClick={gallery.retry}>Try again</button></p>}
-    {gallery.status === 'ready' && gallery.items.length === 0 && <p>Photographs will appear here soon.</p>}
-    <div className="gallery-grid">{gallery.items.map((photo, index) => <figure key={photo.src + index} data-reveal>
-      <button type="button" onClick={() => setSelected(index)} aria-label={'Enlarge ' + (photo.caption || photo.alt)}>
-        <img src={photo.src} alt={photo.alt} loading="lazy" width="650" height="500" />
-        <span className="gallery-expand"><Maximize2 size={18} /></span>
-      </button>
-      {photo.caption && <figcaption>{photo.caption}</figcaption>}
-    </figure>)}</div>
-    {selected !== undefined && <Lightbox items={gallery.items} index={selected} change={setSelected} close={() => setSelected(undefined)} />}
+    {viewer && gallery.items[viewer.index] && <Lightbox items={gallery.items} index={viewer.index} open={viewer.open}
+      change={(index) => setViewer({ index, open: true })} close={() => setViewer({ ...viewer, open: false })} />}
   </section>
 }
 
 export function InstagramSection({ gallery }: { gallery: GallerySource }) {
-  const curated = gallery.status === 'ready' && gallery.items.length ? gallery.items : instagramPhotos
+  const hasPublishedPhotos = gallery.status === 'ready' && gallery.items.length > 0
+  const curated = hasPublishedPhotos ? gallery.items.slice(0, 4) : gallery.status === 'demo' ? instagramPhotos : []
+
   return <section className="instagram wrap" aria-labelledby="instagram-title">
-    <div className="instagram-heading"><h2 id="instagram-title">Find us on <em>Instagram.</em></h2>
+    <div className="instagram-heading">
+      <h2 id="instagram-title">A Little More <em>Alice.</em></h2>
       <a className="text-link" href={cafe.instagram} target="_blank" rel="noreferrer"><Instagram size={18} aria-hidden="true" /> @alicepoulaincafe</a>
+      {gallery.status === 'demo' && <p className="sample-note">Illustrative photography</p>}
     </div>
-    <div className="instagram-grid">{curated.slice(0, 4).map((photo, index) =>
-      <img key={photo.src + index} src={photo.src} alt="" loading="lazy" width="400" height="400" />
-    )}</div>
+    {curated.length > 0 && <div className="instagram-strip" role="region" aria-label="Curated photographs" tabIndex={0}>
+      {curated.map((photo, index) => <figure key={photo.src + index}>
+        <GalleryImage photo={photo} sizes="(max-width: 690px) 55vw, (max-width: 1510px) 21vw, 315px" />
+      </figure>)}
+    </div>}
   </section>
 }

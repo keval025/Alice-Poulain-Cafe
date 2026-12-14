@@ -1,44 +1,45 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
 import { ArrowDownRight, ArrowUp, ArrowUpRight, Instagram, MapPin, Menu, Pause, Play } from 'lucide-react'
 import { cafe, links, photos } from './content'
 import { useGallery, useMenu } from './data'
-import { Action, Eyebrow, Monogram, Modal, Wordmark } from './ui'
+import { Action, Eyebrow, Monogram, Modal, RevealLines, Wordmark } from './ui'
 import { MenuSection, Favorites } from './Menu'
 import { Gallery, InstagramSection } from './Gallery'
 import { Hero } from './Hero'
+import { useEditorialReveals, useMotionMode, usePageMotion, useScrollEssay, type SectionId } from './motion'
 
-function Header() {
-  const [scrolled, setScrolled] = useState(false)
+function Header({ headerRef, scrolled, active }: { headerRef: RefObject<HTMLElement | null>; scrolled: boolean; active: SectionId }) {
   const [open, setOpen] = useState(false)
   useEffect(() => {
-    const update = () => setScrolled(window.scrollY > 36)
-    update()
-    window.addEventListener('scroll', update, { passive: true })
     const desktop = matchMedia('(min-width: 821px)')
     const close = () => { if (desktop.matches) setOpen(false) }
     desktop.addEventListener('change', close)
-    return () => {
-      window.removeEventListener('scroll', update)
-      desktop.removeEventListener('change', close)
-    }
+    return () => desktop.removeEventListener('change', close)
   }, [])
 
   return <>
-    <header className={'header' + (scrolled ? ' header-filled' : '')}>
+    <header ref={headerRef} className={'header' + (scrolled ? ' header-filled' : '')}>
       <div className="nav-shell">
-        <Wordmark />
-        <nav aria-label="Main navigation">{links.filter(([, id]) => id !== 'home' && id !== 'visit').map(([name, id]) => <a key={id} href={'#' + id}>{name}</a>)}</nav>
-        <a className="nav-cta" href="#visit">Find Us <ArrowUpRight size={15} /></a>
+        <Wordmark current={active === 'home'} />
+        <nav aria-label="Main navigation">{links.filter(([, id]) => id !== 'home' && id !== 'visit').map(([name, id]) =>
+          <a key={id} href={'#' + id} aria-current={active === id ? 'location' : undefined}>{name}</a>
+        )}</nav>
+        <a className="nav-cta" href="#visit" aria-current={active === 'visit' ? 'location' : undefined}>Find Us <ArrowUpRight size={15} /></a>
         <button className="icon-button mobile-toggle" type="button" aria-label="Open navigation" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}><Menu size={26} /></button>
       </div>
     </header>
-    {open && <Modal label="navigation" className="mobile-menu" onClose={() => setOpen(false)}>
+    <Modal label="navigation" className="mobile-menu" open={open} onClose={() => setOpen(false)}>
       <Monogram />
       <nav aria-label="Mobile navigation">{links.map(([name, id], i) =>
-        <a key={id} style={{ animationDelay: i * 45 + 'ms' }} href={'#' + id} onClick={() => setOpen(false)}>{name} <ArrowUpRight size={21} /></a>
+        <a key={id} style={{ transitionDelay: 'calc(' + i + ' * var(--motion-menu-stagger))' }} href={'#' + id}
+          aria-current={active === id ? 'location' : undefined} onClick={(event) => {
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+            event.currentTarget.closest('dialog')?.close()
+            setOpen(false)
+          }}>{name} <ArrowUpRight size={21} /></a>
       )}</nav>
       <a className="text-link" href={cafe.instagram} target="_blank" rel="noreferrer"><Instagram size={16} /> @alicepoulaincafe</a>
-    </Modal>}
+    </Modal>
   </>
 }
 
@@ -56,15 +57,15 @@ function Marquee() {
 }
 
 function Story() {
-  return <section className="story section-space" id="story">
+  return <section className="story section-space" id="story" tabIndex={-1} aria-labelledby="story-title">
     <div className="wrap editorial-grid story-spread">
       <div className="story-heading">
         <Eyebrow>Our story</Eyebrow>
-        <h2>A slower morning <em>on South First.</em></h2>
+        <h2 id="story-title"><RevealLines first="A slower morning" second={<em>on South First.</em>} /></h2>
       </div>
-      <div className="story-visual" data-reveal>
+      <div className="story-visual">
         <figure className="story-lead">
-          <img src={photos.room.src} alt={photos.room.alt} loading="lazy" width="716" height="535" />
+          <img src={photos.room.src} alt={photos.room.alt} loading="lazy" width="716" height="535" data-reveal="image" />
           <figcaption>Window light · Illustrative photography</figcaption>
         </figure>
         <figure className="story-detail photo-plate">
@@ -72,7 +73,7 @@ function Story() {
           <figcaption>Take your time.</figcaption>
         </figure>
       </div>
-      <div className="story-copy">
+      <div className="story-copy" data-reveal="fade">
         <span className="story-margin" aria-hidden="true">South Austin</span>
         <p>A little French spirit and a whole lot of Austin. Settle in with a cup, share something sweet, and stay awhile.</p>
         <Action href="#cafe-moments" variant="text" downward>Explore the Café</Action>
@@ -81,15 +82,23 @@ function Story() {
   </section>
 }
 
-function Experience() {
-  return <section id="cafe-moments" className="experience">
+function Experience({ mode }: { mode: ReturnType<typeof useMotionMode> }) {
+  const section = useRef<HTMLElement>(null)
+  useScrollEssay(section, mode)
+
+  return <section ref={section} id="cafe-moments" className="experience" tabIndex={-1} aria-labelledby="experience-title">
     <div className="wrap experience-copy">
-      <div><Eyebrow>The café experience</Eyebrow><h2>From the first sip <em>to the last crumb.</em></h2></div>
-      <p>A quiet cup. A buttery flake. A few minutes to yourself.<small>Illustrative photography</small></p>
+      <div><Eyebrow>The café experience</Eyebrow><h2 id="experience-title"><RevealLines first="From the first sip" second={<em>to the last crumb.</em>} /></h2></div>
+      <p data-reveal="fade">A quiet cup. A buttery flake. A few minutes to yourself.<small>Illustrative photography</small></p>
     </div>
     <div className="experience-images">
       {[photos.espresso, photos.powderedPastries, photos.sharedCoffee].map((photo) =>
-        <figure key={photo.src} data-reveal className="moment"><img src={photo.src} alt={photo.alt} loading="lazy" width="760" height="504" /><figcaption>{photo.caption}</figcaption></figure>
+        <figure key={photo.src} className="moment">
+          <div className="moment-image" data-reveal="image">
+            <img src={photo.src} alt={photo.alt} loading="lazy" width="760" height="504" data-essay-image />
+          </div>
+          <figcaption>{photo.caption}</figcaption>
+        </figure>
       )}
     </div>
   </section>
@@ -105,11 +114,11 @@ function Postcard() {
 
 function Visit() {
   const [map, setMap] = useState(false)
-  return <section className="visit section-space paper" id="visit" aria-labelledby="visit-title">
+  return <section className="visit section-space paper" id="visit" tabIndex={-1} aria-labelledby="visit-title">
     <div className="wrap editorial-grid visit-spread">
       <div className="visit-heading">
         <Eyebrow>Visit us · Austin, Texas</Eyebrow>
-        <h2 id="visit-title">Find us on <em>South First.</em></h2>
+        <h2 id="visit-title"><RevealLines first="Find us on" second={<em>South First.</em>} /></h2>
         <p className="visit-note" aria-hidden="true">With love, from Austin.</p>
       </div>
       <Postcard />
@@ -152,70 +161,27 @@ function Footer() {
   </footer>
 }
 
-function useEditorialMotion() {
-  useEffect(() => {
-    const preference = matchMedia('(prefers-reduced-motion: reduce)')
-    const progress = document.querySelector<HTMLElement>('.progress')
-    const heroMedia = document.querySelector<HTMLElement>('.hero-media')
-    let frame = 0
-    function update() {
-      frame = 0
-      const total = document.documentElement.scrollHeight - innerHeight
-      progress?.style.setProperty('--progress', String(total > 0 ? scrollY / total : 0))
-      const moving = innerWidth > 820 && !preference.matches
-      if (heroMedia && scrollY < innerHeight) {
-        heroMedia.style.setProperty('--hero-parallax', moving ? Math.min(scrollY * .045, 24) + 'px' : '0px')
-      }
-    }
-    function schedule() { if (!frame) frame = requestAnimationFrame(update) }
-    let observer: IntersectionObserver | undefined
-    if (!preference.matches && 'IntersectionObserver' in window) {
-      const motion = getComputedStyle(document.documentElement)
-      const duration = Number.parseFloat(motion.getPropertyValue('--motion-scene'))
-      const easing = motion.getPropertyValue('--ease').trim()
-      observer = new IntersectionObserver((entries) => {
-        for (const entry of entries) if (entry.isIntersecting) {
-          if (!preference.matches) {
-            entry.target.animate(
-              [{ clipPath: 'inset(8% 0 0)', opacity: .72 }, { clipPath: 'inset(0)', opacity: 1 }],
-              { duration, easing },
-            )
-          }
-          observer?.unobserve(entry.target)
-        }
-      }, { threshold: .18 })
-      document.querySelectorAll('[data-reveal]').forEach((element) => observer?.observe(element))
-    }
-    schedule()
-    window.addEventListener('scroll', schedule, { passive: true })
-    window.addEventListener('resize', schedule)
-    preference.addEventListener('change', schedule)
-    return () => {
-      observer?.disconnect()
-      cancelAnimationFrame(frame)
-      window.removeEventListener('scroll', schedule)
-      window.removeEventListener('resize', schedule)
-      preference.removeEventListener('change', schedule)
-    }
-  }, [])
-}
-
 export default function App() {
   const menu = useMenu()
   const gallery = useGallery()
-  useEditorialMotion()
+  const main = useRef<HTMLElement>(null)
+  const header = useRef<HTMLElement>(null)
+  const progress = useRef<HTMLDivElement>(null)
+  const mode = useMotionMode()
+  const navigation = usePageMotion(main, header, progress, mode)
+  useEditorialReveals(main, mode)
 
   return <>
     <a className="skip" href="#main">Skip to main content <ArrowDownRight size={15} /></a>
-    <Header />
-    <div className="progress" aria-hidden="true" />
-    <main id="main" tabIndex={-1}>
+    <Header headerRef={header} {...navigation} />
+    <div className="progress" ref={progress} aria-hidden="true" />
+    <main id="main" tabIndex={-1} ref={main}>
       <Hero />
       <Marquee />
       <Story />
       <MenuSection menu={menu} />
       <Favorites menu={menu} />
-      <Experience />
+      <Experience mode={mode} />
       <Gallery gallery={gallery} />
       <InstagramSection gallery={gallery} />
       <Visit />

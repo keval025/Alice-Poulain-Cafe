@@ -60,6 +60,8 @@
   --motion-fast: 160ms;
   --motion-ui: 260ms;
   --motion-scene: 540ms;
+  --motion-stagger: 85ms;
+  --motion-menu-stagger: 33ms;
   --motion-marquee: 38s;
   --layer-decoration: 1;
   --layer-header: 10;
@@ -102,7 +104,7 @@ address { font-style: normal; }
 .section-heading .eyebrow { margin-bottom: var(--space-2); }
 .icon-button { display: inline-grid; width: var(--touch); height: var(--touch); flex: 0 0 auto; place-items: center; padding: 0; border: 1px solid transparent; background: transparent; }
 .icon-button:hover { border-color: currentColor; }
-.action { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 3rem; padding: var(--space-2) var(--space-3); width: fit-content; max-width: 100%; border: 1px solid transparent; font-weight: 650; font-size: var(--type-small); line-height: 1.3; transition: background-color var(--motion-fast), color var(--motion-fast), border-color var(--motion-fast); }
+.action { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 3rem; padding: var(--space-2) var(--space-3); width: fit-content; max-width: 100%; border: 1px solid transparent; font-weight: 650; font-size: var(--type-small); line-height: 1.3; }
 .action svg, .nav-cta svg { flex: 0 0 auto; }
 .action-solid { color: var(--cream); background: var(--burgundy); }
 .action-solid:hover { background: var(--espresso); }
@@ -116,7 +118,7 @@ address { font-style: normal; }
 .text-button { min-height: var(--touch); border: 0; padding: 0; background: transparent; }
 
 .progress { position: fixed; inset: 0 0 auto; z-index: var(--layer-progress); height: 2px; background: var(--terracotta); transform: scaleX(clamp(0, var(--progress, 0), 1)); transform-origin: left; pointer-events: none; }
-.header { position: sticky; z-index: var(--layer-header); top: 0; background: var(--ivory); border-bottom: 1px solid var(--rule); transition: background-color var(--motion-ui); }
+.header { position: sticky; z-index: var(--layer-header); top: 0; background: var(--ivory); border-bottom: 1px solid var(--rule); }
 .header-filled { background: var(--cream); }
 .nav-shell { width: min(calc(100% - 2 * var(--gutter)), var(--measure)); min-height: var(--header-height); margin-inline: auto; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--space-4); }
 .brand { display: inline-flex; flex-direction: column; align-items: center; justify-self: start; justify-content: center; width: fit-content; min-height: var(--touch); white-space: nowrap; color: var(--burgundy); }
@@ -129,7 +131,7 @@ address { font-style: normal; }
 .monogram span:last-child { justify-self: start; transform: translate(-.11em, .1em); font-style: italic; }
 .nav-shell nav { display: flex; gap: clamp(.75rem, 2vw, 2rem); align-items: center; }
 .nav-shell nav a { display: grid; place-items: center; min-height: var(--touch); font-size: var(--type-small); font-weight: 550; white-space: nowrap; }
-.nav-shell nav a:hover { color: var(--burgundy); text-decoration: underline; text-underline-offset: .35em; }
+.nav-shell nav a:hover { color: var(--burgundy); }
 .nav-cta { display: inline-flex; justify-self: end; align-items: center; min-height: var(--touch); gap: var(--space-2); padding: var(--space-1) var(--space-3); border: 1px solid var(--burgundy); color: var(--burgundy); font-size: var(--type-small); font-weight: 650; white-space: nowrap; }
 .nav-cta:hover { color: var(--cream); background: var(--burgundy); }
 .mobile-toggle { display: none; }
@@ -146,23 +148,12 @@ address { font-style: normal; }
 .modal-inner { position: relative; }
 .modal .close { position: absolute; inset: var(--space-2) var(--space-2) auto auto; z-index: var(--layer-decoration); color: var(--burgundy); background: var(--cream); border: 1px solid var(--burgundy); }
 .modal .close:focus-visible { outline-color: var(--burgundy); outline-offset: -5px; }
-.item-dialog img { height: clamp(11rem, 35vh, 24rem); }
-.item-dialog-copy { padding: var(--space-6) clamp(var(--space-3), 5vw, var(--space-5)) var(--space-5); }
-.item-dialog-copy h3 { margin-block: var(--space-2); font-size: var(--type-subhead); line-height: 1; overflow-wrap: anywhere; }
-.item-dialog-copy > p { margin-bottom: var(--space-1); }
-.item-dialog-copy .price { display: block; margin-top: var(--space-3); color: var(--burgundy); }
-.lightbox { width: min(64rem, calc(100% - 2 * var(--space-3))); color: var(--cream); background: var(--espresso); border-color: var(--antique-gold); }
-.lightbox-body { touch-action: pan-y; }
-.lightbox-body img { max-height: min(72dvh, 44rem); object-fit: contain; animation: fade-up var(--motion-ui) var(--ease); }
-.lightbox-controls { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--space-2); padding: var(--space-2); text-align: center; }
-.lightbox-controls small { display: block; color: var(--focus-light); }
-.lightbox-controls button:disabled { opacity: .45; cursor: default; }
 .mobile-menu { width: 100%; height: 100%; max-height: 100%; margin: 0; border: 0; }
 .mobile-menu .modal-inner { min-height: 100%; display: grid; align-content: center; padding: var(--space-6) var(--gutter); max-width: 39rem; margin: auto; }
 .mobile-menu .monogram { color: var(--burgundy); margin-bottom: var(--space-4); }
 .mobile-menu .close { top: var(--space-3); right: var(--gutter); }
 .mobile-menu nav { display: grid; padding-bottom: var(--space-3); border-top: 1px solid var(--rule); }
-.mobile-menu nav a { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); padding-block: var(--space-2); border-bottom: 1px solid var(--rule); font: 550 clamp(2.4rem, 8.5vw, 4.5rem)/1 var(--serif); letter-spacing: -.045em; animation: fade-up var(--motion-ui) var(--ease) both; }
+.mobile-menu nav a { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); padding-block: var(--space-2); border-bottom: 1px solid var(--rule); font: 550 clamp(2.4rem, 8.5vw, 4.5rem)/1 var(--serif); letter-spacing: -.045em; }
 .mobile-menu .text-link { min-height: var(--touch); width: fit-content; }
 
 @media (max-width: 1024px) {
