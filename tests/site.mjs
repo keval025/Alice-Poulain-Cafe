@@ -154,6 +154,15 @@ try {
   await mobile.screenshot({ path: 'test-results/mobile-hero.png' })
   await capturePage(mobile, 'mobile')
   await checkAccessibility(mobile, 'mobile')
+  const mobileChapters = mobile.locator('.essay-chapter')
+  assert.equal(await mobileChapters.count(), 4)
+  const mobileLayout = await mobileChapters.first().evaluate(chapter => ({
+    imageBottom: chapter.querySelector('.essay-photo').getBoundingClientRect().bottom,
+    copyTop: chapter.querySelector('.essay-copy').getBoundingClientRect().top,
+  }))
+  assert(mobileLayout.copyTop >= mobileLayout.imageBottom, 'Mobile chapters stack their photos and copy')
+  assert.equal(await mobile.locator('[data-essay-motion]').count(), 0)
+  await mobileChapters.first().screenshot({ path: 'test-results/story-mobile.png' })
   await mobile.locator('#menu').evaluate(menu => menu.scrollIntoView({ behavior: 'instant' }))
   assert.equal(await mobile.locator('.menu-photo').count(), 0)
   assert.equal(await mobile.locator('.categories').evaluate(element => getComputedStyle(element).flexWrap), 'nowrap')
@@ -238,7 +247,6 @@ try {
   await page.waitForFunction(() => Number.parseFloat(document.querySelector('.hero-media').style.getPropertyValue('--hero-parallax')) > 0)
   await page.getByRole('button', { name: 'Pause marquee' }).click()
   await page.getByRole('button', { name: 'Play marquee' }).waitFor()
-  assert.equal(await page.locator('.experience .moment').count(), 3, 'All three images are included in the café photo essay')
   await checkScrollEssay(page)
   const galleryButton = page.getByRole('button', { name: /Enlarge a corner/i })
   await galleryButton.hover()
@@ -263,23 +271,58 @@ try {
 }
 
 async function checkScrollEssay(page) {
-  const image = page.locator('[data-essay-image]').first()
+  const essay = page.getByRole('region', { name: 'From the First Sip to the Last Crumb.' })
+  const chapters = essay.locator('.essay-chapter')
+  const stage = essay.locator('.essay-stage')
+  assert.deepEqual(await essay.getByRole('heading', { level: 3 }).allTextContents(),
+    ['The Beginning', 'The First Pour', 'Something Sweet', 'A Moment to Yourself'])
   assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior), 'smooth')
-  await page.locator('.experience-images').evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'instant' }))
-  await page.waitForFunction(() => [...document.querySelectorAll('[data-essay-image]')].every(photo => photo.style.transform))
-  const transform = await image.evaluate(element => element.style.transform)
-  await page.evaluate(() => scrollBy({ top: 200, behavior: 'instant' }))
-  await page.waitForFunction(previous => document.querySelector('[data-essay-image]').style.transform !== previous, transform)
+  await essay.evaluate(element => element.scrollIntoView({ behavior: 'instant' }))
+  await page.locator('[data-essay-motion]').waitFor()
+  const tones = new Set()
+
+  async function showChapter(index, fraction = .48) {
+    await stage.evaluate((element, { index, fraction }) => {
+      const runway = element.parentElement
+      const start = runway.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(element).top)
+      scrollTo({ top: start + (runway.offsetHeight - element.offsetHeight) * (index + fraction) / 4, behavior: 'instant' })
+    }, { index, fraction })
+    await page.waitForFunction(index => {
+      const headings = [...document.querySelectorAll('.essay-copy h3')]
+      const steps = [...document.querySelectorAll('.essay-progress-chapter')]
+      return steps[index].hasAttribute('data-current') &&
+        headings.every((heading, position) => Number(getComputedStyle(heading).opacity) === (position === index ? 1 : 0))
+    }, index)
+    return stage.evaluate(element => getComputedStyle(element).backgroundColor)
+  }
+
+  for (const index of [0, 1, 2, 3]) tones.add(await showChapter(index))
+  await chapters.nth(3).locator('img').evaluate(image => image.decode())
+  await page.screenshot({ path: 'test-results/story-desktop.png' })
+  assert.equal(tones.size, 4, 'Each chapter has its own background')
+  assert(await stage.evaluate(element => Math.abs(element.getBoundingClientRect().top - parseFloat(getComputedStyle(element).top)) < 2))
+  const previous = await showChapter(1)
+  assert(tones.has(previous), 'Scrolling back restores the earlier chapter')
+  assert(await chapters.nth(1).locator('img').evaluate(element => element.style.transform.includes('scale')))
+  assert.equal(await essay.locator('.essay-progress-chapter[data-current]').count(), 1)
 
   await page.setViewportSize({ width: 768, height: 900 })
-  await page.waitForFunction(() => [...document.querySelectorAll('[data-essay-image]')].every(photo => !photo.style.transform))
+  await page.locator('[data-essay-motion]').waitFor({ state: 'detached' })
+  assert.equal(await stage.evaluate(element => getComputedStyle(element).position), 'static')
   await page.setViewportSize({ width: 1440, height: 900 })
-  await page.locator('.experience-images').evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'instant' }))
-  await page.waitForFunction(() => document.querySelector('[data-essay-image]').style.transform)
+  await essay.evaluate(element => element.scrollIntoView({ behavior: 'instant' }))
+  await page.locator('[data-essay-motion]').waitFor()
 
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.waitForFunction(() => [...document.querySelectorAll('[data-essay-image]')].every(photo => !photo.style.transform))
+  await page.locator('[data-essay-motion]').waitFor({ state: 'detached' })
+  assert(await chapters.evaluateAll(items => items.every(item =>
+    item.querySelector('img').style.transform === '' && getComputedStyle(item.querySelector('h3')).opacity === '1')))
   assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior), 'auto')
+  const skip = essay.getByRole('link', { name: 'Skip to gallery' })
+  await skip.focus()
+  await page.keyboard.press('Enter')
+  await page.waitForURL(/#gallery$/)
+  await page.waitForFunction(() => document.activeElement?.id === 'gallery')
   await page.emulateMedia({ reducedMotion: 'no-preference' })
 }
 
@@ -287,16 +330,20 @@ async function checkLimitedMotion() {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'no-preference' })
   try {
     await page.addInitScript(() => Object.defineProperty(navigator, 'hardwareConcurrency', { value: 2 }))
-    await page.goto(origin)
+    await page.goto(origin + '#cafe-moments')
     await page.waitForFunction(() => document.documentElement.dataset.motion === 'lite')
+    await page.waitForFunction(() => {
+      const top = document.querySelector('#cafe-moments').getBoundingClientRect().top
+      return top >= 0 && top < 150
+    })
     const image = page.locator('.hero-media img')
     assert.equal(await image.evaluate(element => getComputedStyle(element).animationName), 'none')
     assert.equal(await page.locator('.marquee-track').evaluate(element => getComputedStyle(element).animationName), 'none')
     await page.evaluate(() => scrollTo({ top: 180, behavior: 'instant' }))
     await page.waitForFunction(() => Number(document.querySelector('.progress').style.getPropertyValue('--progress')) > 0)
     assert.equal(await image.evaluate(element => element.parentElement.style.getPropertyValue('--hero-parallax')), '')
-    await page.locator('.experience-images').evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'instant' }))
-    assert.equal(await page.locator('[data-essay-image]').first().evaluate(element => element.style.transform), '')
+    await page.locator('.essay-chapters').evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'instant' }))
+    assert.equal(await page.locator('.essay-chapter img').first().evaluate(element => element.style.transform), '')
     assert.equal(await page.evaluate(() => performance.getEntriesByType('resource').some(resource => /\/scrollEssay\./.test(resource.name))), false)
   } finally {
     await page.close()

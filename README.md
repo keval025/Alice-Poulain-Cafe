@@ -19,7 +19,7 @@ Use Node.js 24 or later. In Windows PowerShell, use `npm.cmd` in place of `npm` 
 
 ## Source and assets
 
-- `src/App.tsx` renders the navigation, hero, story, scroll experience, postcard, visit information, and footer.
+- `src/App.tsx` renders the homepage sections. `src/Experience.tsx` and `src/experience.css` define the four-chapter café story and its stacked layout.
 - `src/Menu.tsx`, `src/MenuPreview.tsx`, and `src/menu.css` provide the menu filters, desktop photo preview, featured items, and item detail dialog.
 - `src/Gallery.tsx` and `src/gallery.css` lay out the gallery and curated Instagram strip. `src/GalleryImage.tsx` handles responsive sources and failed images. `src/Lightbox.tsx` handles full-screen browsing, zoom, and swipe gestures.
 - `src/ui.tsx` contains shared controls and the accessible native dialog. `src/styles.css` contains the design tokens and responsive layout.

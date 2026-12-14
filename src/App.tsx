@@ -6,7 +6,8 @@ import { Action, Eyebrow, Monogram, Modal, RevealLines, Wordmark } from './ui'
 import { MenuSection, Favorites } from './Menu'
 import { Gallery, InstagramSection } from './Gallery'
 import { Hero } from './Hero'
-import { useEditorialReveals, useMotionMode, usePageMotion, useScrollEssay, type SectionId } from './motion'
+import { useEditorialReveals, useMotionMode, usePageMotion, type SectionId } from './motion'
+import { Experience } from './Experience'
 
 function Header({ headerRef, scrolled, active }: { headerRef: RefObject<HTMLElement | null>; scrolled: boolean; active: SectionId }) {
   const [open, setOpen] = useState(false)
@@ -78,28 +79,6 @@ function Story() {
         <p>A little French spirit and a whole lot of Austin. Settle in with a cup, share something sweet, and stay awhile.</p>
         <Action href="#cafe-moments" variant="text" downward>Explore the Café</Action>
       </div>
-    </div>
-  </section>
-}
-
-function Experience({ mode }: { mode: ReturnType<typeof useMotionMode> }) {
-  const section = useRef<HTMLElement>(null)
-  useScrollEssay(section, mode)
-
-  return <section ref={section} id="cafe-moments" className="experience" tabIndex={-1} aria-labelledby="experience-title">
-    <div className="wrap experience-copy">
-      <div><Eyebrow>The café experience</Eyebrow><h2 id="experience-title"><RevealLines first="From the first sip" second={<em>to the last crumb.</em>} /></h2></div>
-      <p data-reveal="fade">A quiet cup. A buttery flake. A few minutes to yourself.<small>Illustrative photography</small></p>
-    </div>
-    <div className="experience-images">
-      {[photos.espresso, photos.powderedPastries, photos.sharedCoffee].map((photo) =>
-        <figure key={photo.src} className="moment">
-          <div className="moment-image" data-reveal="image">
-            <img src={photo.src} alt={photo.alt} loading="lazy" width="760" height="504" data-essay-image />
-          </div>
-          <figcaption>{photo.caption}</figcaption>
-        </figure>
-      )}
     </div>
   </section>
 }

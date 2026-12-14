@@ -53,21 +53,6 @@
 .favorite .price { color: var(--burgundy); white-space: nowrap; }
 .favorite-description { display: block; max-width: 44ch; color: var(--muted); margin-top: var(--space-2); font-size: var(--type-body); overflow-wrap: anywhere; }
 
-.experience { padding-top: var(--section-space); background: #38392b; color: var(--cream); }
-.experience-copy { display: grid; grid-template-columns: minmax(0, 1fr) minmax(14rem, .34fr); align-items: end; gap: var(--grid-gap); padding-bottom: var(--space-5); }
-.experience-copy .eyebrow, .experience-copy em { color: var(--focus-light); }
-.experience-copy h2 { margin-top: var(--space-2); font-size: clamp(3rem, 2rem + 4vw, 6.5rem); text-wrap: initial; }
-.experience-copy h2 em { display: block; }
-.experience-copy p { color: var(--light-ink); }
-.experience-copy small { display: block; margin-top: var(--space-2); font-size: var(--type-small); }
-.experience-images { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr) minmax(0, .75fr); }
-.moment { display: grid; grid-template-rows: auto 1fr; min-width: 0; border-inline-end: 1px solid #a8a28b; }
-.moment:last-child { border-inline-end: 0; }
-.moment-image { overflow: clip; }
-.moment img { height: clamp(13rem, 32vw, 35rem); object-position: center; }
-.moment:first-child img { object-position: 56% center; }
-.moment figcaption { display: block; padding: var(--space-2) clamp(.75rem, 2.1vw, 1.8rem); border-top: 1px solid #a8a28b; color: var(--light-ink); font: italic 550 clamp(1.2rem, .9rem + .75vw, 1.8rem)/1.15 var(--serif); }
-
 .visit { background-color: #e6e6d7; border-top: 1px solid #91957d; }
 .visit-spread { align-items: stretch; row-gap: clamp(1.5rem, 4vw, 3.5rem); }
 .visit-heading { grid-column: 1 / 7; align-self: center; }
@@ -147,11 +132,6 @@
   .favorites-grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
   .favorite:nth-child(even) { margin: 0 0 0 clamp(0rem, 5vw, 2rem); }
   .favorite:nth-child(even) .favorite-photo { aspect-ratio: 1.35; }
-  .experience-copy { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding-bottom: var(--space-4); }
-  .experience-images { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .moment:first-child { grid-column: 1 / -1; border-inline-end: 0; }
-  .moment img { height: auto; aspect-ratio: 1.12; }
-  .moment:first-child img { aspect-ratio: 1.6; }
   .visit-postcard { margin: 0 var(--space-2); }
   .visit-postcard img { aspect-ratio: 1.65; }
   .footer-top { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }

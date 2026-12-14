@@ -16,7 +16,7 @@ The shared tokens and responsive rules live in [`src/styles.css`](src/styles.css
 | `--antique-gold` | `#B79A65` | Footer and lightbox rules |
 | `--terracotta` | `#B86F52` | Scroll progress |
 
-Warm paper separates the printed menu from the main page. Dark olive frames the full-bleed café photo essay. The visit guide uses a pale olive ground, and espresso anchors the footer. Muted ink `#65534B` supports descriptions, and `--control-rule` defines the edges of fields and unselected filters. Decorative paper rules use `--rule`.
+Warm paper separates the printed menu from the main page. The full-bleed café photo essay shifts through warm brown, espresso, burgundy, and deep olive. The visit guide uses a pale olive ground, and espresso anchors the footer. Muted ink `#65534B` supports descriptions, and `--control-rule` defines the edges of fields and unselected filters. Decorative paper rules use `--rule`.
 
 ### Typography and marks
 
@@ -58,7 +58,7 @@ The hero background paints immediately. The desktop entrance begins the image ma
 
 The reveal observer runs one time per eligible element, including gallery images rendered after a data response. It uses clipped line wrappers for staggered headings, a light mask on selected photographs, and an opacity and position change for supporting copy. CSS handles control feedback and the native dialog transitions. [MDN Intersection Observer](https://developer.mozilla.org/en-US/docs/Web/API/IntersectionObserver)
 
-The café photo essay loads GSAP ScrollTrigger as it approaches the desktop viewport. One scrubbed timeline offsets the three photographs inside clipped frames, with a slight stagger across the spread. The hook releases the timeline and restores image styles when the viewport or motion preference changes. [GSAP ScrollTrigger](https://gsap.com/docs/v3/Plugins/ScrollTrigger/)
+The café photo essay loads GSAP ScrollTrigger as it approaches a desktop viewport of at least 900 × 580 CSS pixels. One timeline ties four scenes to native scroll. CSS holds the frame in view, while GSAP layers clipped photographs, changes the stage color, reveals the titles, and fills the chapter progress marks. The same four chapters remain in document order in the static layout used on mobile and with reduced motion or Data Saver. The gallery link above the essay is a native anchor. [GSAP ScrollTrigger](https://gsap.com/docs/v3/Plugins/ScrollTrigger/)
 
 Fine-pointer desktops get bounded magnetic hero actions and a small ring on gallery images, which retain the native zoom cursor. The native mobile dialog uses a staggered entrance and a top-layer exit when supported. Links navigate immediately. Reduced motion shows the final composition immediately. Data Saver and devices that report at most two cores or 2 GB of memory use the lighter mode, which skips scroll reveals, the marquee, parallax, and pointer effects. [MDN top-layer transitions](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/overlay)
 

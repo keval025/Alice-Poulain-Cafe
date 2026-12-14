@@ -3,9 +3,10 @@ import { links } from './content'
 
 const reducedMotionQuery = '(prefers-reduced-motion: reduce)'
 const desktopMotionQuery = '(min-width: 821px)'
+const essayMotionQuery = '(min-width: 900px) and (min-height: 580px)'
 const fineMotionQuery = desktopMotionQuery + ' and (hover: hover) and (pointer: fine)'
 const revealSelector = '[data-reveal]'
-type MotionMode = 'full' | 'lite' | 'reduced'
+export type MotionMode = 'full' | 'lite' | 'reduced'
 export type SectionId = typeof links[number][1]
 
 type MotionNavigator = Navigator & {
@@ -219,7 +220,7 @@ export function useScrollEssay(sectionRef: RefObject<HTMLElement | null>, mode: 
     const section = sectionRef.current
     if (mode !== 'full' || !section || typeof IntersectionObserver === 'undefined') return
 
-    const desktop = matchMedia(desktopMotionQuery)
+    const desktop = matchMedia(essayMotionQuery)
     let dispose: (() => void) | undefined
     let pending: AbortController | undefined
     const nearby = new IntersectionObserver(([entry]) => {
