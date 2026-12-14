@@ -12,7 +12,7 @@ export function Hero() {
       <p className="hero-intro">Coffee, conversation, and slow moments in the heart of Austin.</p>
       <div className="hero-actions">
         <MagneticAction href="#menu" downward>Explore Our Menu</MagneticAction>
-        <MagneticAction href="#visit" variant="outline">Come Say Bonjour</MagneticAction>
+        <MagneticAction href="#visit" variant="outline">Visit Us</MagneticAction>
       </div>
     </div>
     <figure className="hero-figure">

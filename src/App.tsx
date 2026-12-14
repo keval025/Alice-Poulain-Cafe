@@ -9,14 +9,15 @@ import { Hero } from './Hero'
 import { useEditorialReveals, useMotionMode, usePageMotion, type SectionId } from './motion'
 import { Experience } from './Experience'
 import { Postcard } from './Postcard'
+import { OpeningHours } from './OpeningHours'
 
 function Header({ headerRef, scrolled, active }: { headerRef: RefObject<HTMLElement | null>; scrolled: boolean; active: SectionId }) {
   const [open, setOpen] = useState(false)
   useEffect(() => {
-    const desktop = matchMedia('(min-width: 821px)')
-    const close = () => { if (desktop.matches) setOpen(false) }
-    desktop.addEventListener('change', close)
-    return () => desktop.removeEventListener('change', close)
+    const compact = matchMedia('(max-width: 820px), (max-width: 1024px) and (pointer: coarse)')
+    const close = () => { if (!compact.matches) setOpen(false) }
+    compact.addEventListener('change', close)
+    return () => compact.removeEventListener('change', close)
   }, [])
 
   return <>
@@ -27,20 +28,23 @@ function Header({ headerRef, scrolled, active }: { headerRef: RefObject<HTMLElem
           <a key={id} href={'#' + id} aria-current={active === id ? 'location' : undefined}>{name}</a>
         )}</nav>
         <a className="nav-cta" href="#visit" aria-current={active === 'visit' ? 'location' : undefined}>Find Us <ArrowUpRight size={15} /></a>
-        <button className="icon-button mobile-toggle" type="button" aria-label="Open navigation" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}><Menu size={26} /></button>
+        <button className="icon-button mobile-toggle" type="button" aria-label="Open navigation" aria-haspopup="dialog" aria-controls="mobile-navigation" aria-expanded={open} onClick={() => setOpen(true)}><Menu size={23} aria-hidden="true" /></button>
       </div>
     </header>
-    <Modal label="navigation" className="mobile-menu" open={open} onClose={() => setOpen(false)}>
-      <Monogram />
+    <Modal id="mobile-navigation" label="navigation" className="mobile-menu" open={open} onClose={() => setOpen(false)}>
+      <div className="mobile-menu-brand"><Monogram /><span>Alice <i>Poulain</i></span></div>
       <nav aria-label="Mobile navigation">{links.map(([name, id], i) =>
         <a key={id} style={{ transitionDelay: 'calc(' + i + ' * var(--motion-menu-stagger))' }} href={'#' + id}
           aria-current={active === id ? 'location' : undefined} onClick={(event) => {
             if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
             event.currentTarget.closest('dialog')?.close()
             setOpen(false)
-          }}>{name} <ArrowUpRight size={21} /></a>
+          }}>{name} <ArrowUpRight size={19} aria-hidden="true" /></a>
       )}</nav>
-      <a className="text-link" href={cafe.instagram} target="_blank" rel="noreferrer"><Instagram size={16} /> @alicepoulaincafe</a>
+      <div className="mobile-menu-actions">
+        <Action href={cafe.directions} external>Get Directions</Action>
+        <a className="text-link" href={cafe.instagram} target="_blank" rel="noreferrer"><Instagram size={16} aria-hidden="true" /> Instagram</a>
+      </div>
     </Modal>
   </>
 }
@@ -65,6 +69,10 @@ function Story() {
         <Eyebrow>Our story</Eyebrow>
         <h2 id="story-title"><RevealLines first="A slower morning" second={<em>on South First.</em>} /></h2>
       </div>
+      <div className="story-copy" data-reveal="fade">
+        <p>A little French spirit and a whole lot of Austin. Settle in with a cup, share something sweet, and stay awhile.</p>
+        <Action href="#cafe-moments" variant="text" downward>Explore the Café</Action>
+      </div>
       <div className="story-visual">
         <figure className="story-lead">
           <img src={photos.room.src} alt={photos.room.alt} loading="lazy" width="716" height="535" data-reveal="image" />
@@ -74,11 +82,6 @@ function Story() {
           <img src={photos.cup.src} alt={photos.cup.alt} loading="lazy" width="716" height="535" />
           <figcaption>Take your time.</figcaption>
         </figure>
-      </div>
-      <div className="story-copy" data-reveal="fade">
-        <span className="story-margin" aria-hidden="true">South Austin</span>
-        <p>A little French spirit and a whole lot of Austin. Settle in with a cup, share something sweet, and stay awhile.</p>
-        <Action href="#cafe-moments" variant="text" downward>Explore the Café</Action>
       </div>
     </div>
   </section>
@@ -92,19 +95,12 @@ function Visit() {
         <Eyebrow>Visit us · Austin, Texas</Eyebrow>
         <h2 id="visit-title"><RevealLines first="Find us on" second={<em>South First.</em>} /></h2>
       </div>
-      <Postcard />
       <div className="visit-copy">
         <h3>Address</h3>
         <address><strong>{cafe.name}</strong>{cafeAddress.map(line => <span key={line}>{line}</span>)}</address>
-        <p>$10–20 per person</p>
-        <div className="visit-actions"><a className="text-link" href={cafe.instagram} target="_blank" rel="noreferrer"><Instagram size={17} /> Instagram</a></div>
+        <div className="visit-actions"><Action href={cafe.directions} external>Get Directions</Action></div>
       </div>
-      <div className="visit-hours" data-time-zone={cafe.timeZone}>
-        <h3>Opening hours</h3>
-        <dl>{cafe.hours.map(([day, time]) => <div key={day}><dt>{day}</dt><dd>{time}</dd></div>)}</dl>
-        <small>Times are local to Austin. Holiday hours may vary.</small>
-        <a className="text-link" href={cafe.hoursSource} target="_blank" rel="noreferrer">Published hours <ArrowUpRight size={14} /></a>
-      </div>
+      <OpeningHours />
       <div className="map-panel">
         {map ? <iframe title="Google Maps location for Alice Poulain Cafe" src={cafe.map} referrerPolicy="no-referrer-when-downgrade" ref={(frame) => { frame?.focus({ preventScroll: true }) }} allowFullScreen /> :
           <div className="map-preview">
@@ -114,6 +110,7 @@ function Visit() {
             <span className="map-code">Illustrative map · 66VR+FJ</span>
           </div>}
       </div>
+      <Postcard />
     </div>
   </section>
 }

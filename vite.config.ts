@@ -1,23 +1,38 @@
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
+import { isPublicKey, legacyKeyRole, projectOrigin } from './src/publicConfig.ts'
 
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ mode, command, isPreview }) => {
   const env = loadEnv(mode, process.cwd(), '')
   for (const [name, value] of Object.entries(env)) {
-    if (name.startsWith('VITE_') && (value.startsWith('sb_secret_') || /VITE_.*SUPABASE.*(?:SECRET|SERVICE_ROLE)/i.test(name)) && value) {
+    const candidate = value.trim()
+    if (name.startsWith('VITE_') && candidate && (candidate.startsWith('sb_secret_') ||
+      legacyKeyRole(candidate) === 'service_role' || /VITE_.*SUPABASE.*(?:SECRET|SERVICE_ROLE)/i.test(name))) {
       throw new Error('Move private Supabase credentials out of VITE_ environment variables.')
     }
   }
   for (const key of [env.VITE_SUPABASE_PUBLISHABLE_KEY, env.VITE_SUPABASE_ANON_KEY]) {
-    if (!key || key.startsWith('sb_publishable_')) continue
-    let role: string | undefined
-    try { role = JSON.parse(Buffer.from(key.split('.')[1], 'base64url').toString()).role } catch { /* Invalid key. */ }
-    if (role !== 'anon') throw new Error('Use a Supabase publishable key or legacy anon key for VITE_SUPABASE credentials.')
+    if (key?.trim() && !isPublicKey(key.trim())) throw new Error('Use a Supabase publishable key or legacy anon key for VITE_SUPABASE credentials.')
+  }
+  const url = env.VITE_SUPABASE_URL?.trim()
+  const origin = url ? projectOrigin(url) : undefined
+  const key = env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim() || env.VITE_SUPABASE_ANON_KEY?.trim()
+  if (url && !origin) {
+    throw new Error('Use the HTTPS Supabase project origin for VITE_SUPABASE_URL.')
+  }
+  if (Boolean(origin) !== Boolean(key)) {
+    throw new Error('Set both the Supabase project URL and public key, or leave both unset.')
   }
   const site = env.SITE_URL?.trim()
   const homepage = site ? new URL('/', site) : null
 
   return {
+    envPrefix: [],
+    define: {
+      'import.meta.env.VITE_SUPABASE_URL': JSON.stringify(origin ?? ''),
+      'import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY': JSON.stringify(key ?? ''),
+      'import.meta.env.CAFE_DEV_SAMPLES': JSON.stringify(command === 'serve' && !isPreview),
+    },
     plugins: [
       react(),
       {

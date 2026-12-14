@@ -195,6 +195,7 @@
 .postcard-tool {
   display: inline-flex;
   align-items: center;
+  min-width: var(--touch);
   gap: .35rem;
   font-size: var(--type-small);
   font-weight: 650;
@@ -231,6 +232,10 @@
   .postcard-postmark { display: none; }
   .postcard-imprint { gap: .3rem; }
   .postcard-controls { justify-content: start; }
+}
+@media (max-width: 820px), (pointer: coarse) {
+  .postcard-card, .postcard-card[data-flipped], .postcard-back { transform: none; transition: none; }
+  .postcard-face[inert] { visibility: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
   .postcard-card, .postcard-card[data-flipped], .postcard-back { transform: none; transition: none; }

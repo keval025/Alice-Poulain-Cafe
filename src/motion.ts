@@ -16,6 +16,7 @@ type MotionNavigator = Navigator & {
 
 function getMotionMode(): MotionMode {
   if (matchMedia(reducedMotionQuery).matches) return 'reduced'
+  if (!matchMedia(fineMotionQuery).matches) return 'lite'
   const device = navigator as MotionNavigator
   if (device.connection?.saveData || (device.deviceMemory ?? Infinity) <= 2 || device.hardwareConcurrency <= 2) return 'lite'
   return 'full'
@@ -26,6 +27,7 @@ export function useMotionMode() {
 
   useEffect(() => {
     const preference = matchMedia(reducedMotionQuery)
+    const pointer = matchMedia(fineMotionQuery)
     const connection = (navigator as MotionNavigator).connection
     const root = document.documentElement
     function sync() {
@@ -35,9 +37,11 @@ export function useMotionMode() {
     }
     sync()
     preference.addEventListener('change', sync)
+    pointer.addEventListener('change', sync)
     connection?.addEventListener('change', sync)
     return () => {
       preference.removeEventListener('change', sync)
+      pointer.removeEventListener('change', sync)
       connection?.removeEventListener('change', sync)
       delete root.dataset.motion
     }

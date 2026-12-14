@@ -7,8 +7,6 @@ export const cafe = {
   directions: 'https://www.google.com/maps/dir/?api=1&destination=66VR%2BFJ%20Austin%2C%20Texas',
   map: 'https://maps.google.com/maps?q=Alice%20Poulain%20Cafe%202214%20S%201st%20St%20Austin&z=15&output=embed',
   hoursSource: 'https://toast.app/r/alice-poulain-cafe-2214-south-1st-street/order',
-  timeZone: 'America/Chicago',
-  hours: [['Monday', 'Closed'], ['Tuesday–Friday', '8 am–3 pm'], ['Saturday–Sunday', '8 am–2 pm']],
 }
 
 export const links = [

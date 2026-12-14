@@ -27,16 +27,6 @@ export function Lightbox({ items, index, open, change, close }: {
   }
 
   function handleKeys(event: KeyboardEvent<HTMLDialogElement>) {
-    if (event.key === 'Tab') {
-      const controls = [...event.currentTarget.querySelectorAll<HTMLElement>('button:not([disabled]), [tabindex="0"]')]
-      const first = controls[0]
-      const last = controls.at(-1)
-      if ((event.shiftKey && document.activeElement === first) || (!event.shiftKey && document.activeElement === last)) {
-        event.preventDefault()
-        const wrapped = event.shiftKey ? last : first
-        wrapped?.focus()
-      }
-    }
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       if (zoomed && event.target === stage.current) return
       event.preventDefault()

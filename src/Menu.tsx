@@ -1,9 +1,11 @@
 ﻿import { useRef, useState } from 'react'
 import { ArrowUpRight, Coffee, Search, X } from 'lucide-react'
-import { price, type MenuItem } from './content'
+import { cafe, price, type MenuItem } from './content'
 import { type useMenu } from './data'
 import { Eyebrow, Modal } from './ui'
 import { MenuPreview, useDesktopMenuPreview } from './MenuPreview'
+import { CoffeeMood } from './CoffeeMood'
+import { bundledImageSources } from './GalleryImage'
 import './menu.css'
 
 type MenuSource = ReturnType<typeof useMenu>
@@ -11,19 +13,16 @@ type MenuSource = ReturnType<typeof useMenu>
 function ItemPhoto({ image, name, demo }: { image: string; name: string; demo: boolean }) {
   const [failed, setFailed] = useState(false)
   if (failed) return <div className="item-dialog-photo item-dialog-no-photo">Photograph unavailable</div>
-  return <img className="item-dialog-photo" src={image} alt={name + (demo ? ', illustrative photograph' : '')}
+  return <img className="item-dialog-photo" src={image} alt={name + (import.meta.env.CAFE_DEV_SAMPLES && demo ? ', illustrative photograph' : '')}
+    srcSet={bundledImageSources(image)} sizes="(max-width: 630px) 100vw, 28rem"
     width="680" height="560" decoding="async" onError={() => setFailed(true)} />
 }
 
 function ItemDetails({ item, demo, close }: { item: MenuItem; demo: boolean; close: () => void }) {
-  return <Modal label={item.name} onClose={close} className={'item-dialog' + (item.image ? ' item-dialog-with-photo' : '')}
-    onKeyDown={(event) => {
-      // The close button is the only tab stop in this read-only dialog.
-      if (event.key === 'Tab') event.preventDefault()
-    }}>
-    {item.image && <ItemPhoto image={item.image} name={item.name} demo={demo} />}
+  return <Modal label={item.name} onClose={close} className={'item-dialog' + (item.image ? ' item-dialog-with-photo' : '')}>
+    {item.image && <div className="item-dialog-media"><ItemPhoto image={item.image} name={item.name} demo={demo} /></div>}
     <div className="item-dialog-copy">
-      <Eyebrow>{demo ? 'Sample menu · ' + item.category : item.category}</Eyebrow>
+      <Eyebrow>{import.meta.env.CAFE_DEV_SAMPLES && demo ? 'Sample menu · ' + item.category : item.category}</Eyebrow>
       <h3>{item.name}</h3>
       <p className="price">{price(item.price)}</p>
       {item.description && <p>{item.description}</p>}
@@ -62,7 +61,7 @@ export function MenuSection({ menu }: { menu: MenuSource }) {
     filtered.find((item) => item.image) ??
     filtered.find((item) => item.featured) ??
     filtered[0]
-  const demo = menu.status === 'demo'
+  const demo = import.meta.env.CAFE_DEV_SAMPLES && menu.status === 'demo'
 
   return <section className="menu-section section-space paper" id="menu" tabIndex={-1} aria-labelledby="menu-title" ref={menuSection}>
     <div className="wrap menu-sheet">
@@ -95,19 +94,24 @@ export function MenuSection({ menu }: { menu: MenuSource }) {
             </div>
           </div>}
           {menu.status === 'loading' && <div role="status" className="skeleton"><span>Loading the menu…</span>{[1, 2, 3].map((i) => <i key={i} aria-hidden="true" />)}</div>}
-          {menu.status === 'error' && <div className="state"><p role="status">The café menu is temporarily unavailable.</p>
-            <button type="button" className="text-button" onClick={() => { menuSection.current?.focus({ preventScroll: true }); menu.retry() }}>Try again</button>
+          {(menu.status === 'unavailable' || menu.status === 'empty' || menu.status === 'error') && <div className="state">
+            {menu.status === 'empty' && <p role="status">The café menu will be available here soon.</p>}
+            {menu.status === 'error' && <>
+              <p role="status">The café menu is temporarily unavailable.</p>
+              <button type="button" className="text-button" onClick={() => { menuSection.current?.focus({ preventScroll: true }); menu.retry() }}>Try again</button>
+            </>}
+            <a className="text-link" href={cafe.hoursSource} target="_blank" rel="noreferrer">View the current menu on Toast <ArrowUpRight size={16} aria-hidden="true" /></a>
           </div>}
           {(menu.status === 'ready' || demo) && <>
             <div className="sr-only" role="status">{filtered.length} menu {filtered.length === 1 ? 'item' : 'items'}</div>
-            {filtered.length === 0 ? <div className="state"><p>{menu.items.length ? 'No items match your search.' : 'The café menu will be available here soon.'}</p>{menu.items.length > 0 &&
+            {filtered.length === 0 ? <div className="state"><p>No items match your search.</p>
               <button type="button" className="text-button" onClick={() => {
                 setQuery('')
                 setCategory('')
                 setDiet('')
                 setPreviewId(undefined)
                 searchInput.current?.focus()
-              }}>Show all items</button>}</div> :
+              }}>Show all items</button></div> :
               <ul className="menu-list" key={category}>
                 {filtered.map((item) => <li key={item.id}>
                   <button className="menu-row" type="button" aria-haspopup="dialog" data-previewed={desktop && display?.id === item.id ? '' : undefined}
@@ -127,29 +131,38 @@ export function MenuSection({ menu }: { menu: MenuSource }) {
         {desktop && display && <MenuPreview key={display.image ? 'with-photo' : 'without-photo'} item={display} />}
         {desktop && menu.status === 'loading' && <div className="menu-photo-skeleton" aria-hidden="true" />}
       </div>
+      {menu.status === 'ready' && <CoffeeMood items={menu.items} onOpenItem={setSelected} />}
     </div>
     {selected && <ItemDetails item={selected} demo={demo} close={() => setSelected(undefined)} />}
   </section>
 }
 
+function FavoritePhoto({ image }: { image?: string }) {
+  const [failed, setFailed] = useState(false)
+  return image && !failed
+    ? <img src={image} alt="" loading="lazy" width="640" height="480" data-reveal="image" onError={() => setFailed(true)} />
+    : <Coffee size={46} strokeWidth={.9} aria-hidden="true" />
+}
+
 export function Favorites({ menu }: { menu: MenuSource }) {
   const [selected, setSelected] = useState<MenuItem>()
   const favorites = menu.items.filter((item) => item.featured)
+  const demo = import.meta.env.CAFE_DEV_SAMPLES && menu.status === 'demo'
   if (!favorites.length) return null
   return <section className="favorites wrap section-space" aria-labelledby="favorites-title">
     <div className="section-heading favorites-heading">
       <h2 id="favorites-title">Café <em>favorites.</em></h2>
-      {menu.status === 'demo' && <span className="sample-note">From the sample menu</span>}
+      {demo && <span className="sample-note">From the sample menu</span>}
     </div>
     <div className="favorites-grid">
       {favorites.map((item) => <button className="favorite" key={item.id} type="button" aria-haspopup="dialog"
         onClick={(event) => { event.currentTarget.focus({ preventScroll: true }); setSelected(item) }}>
-        <span className="favorite-photo">{item.image ? <img src={item.image} alt="" loading="lazy" width="640" height="480" data-reveal="image" /> : <Coffee size={46} strokeWidth={.9} />}<span className="favorite-arrow"><ArrowUpRight size={20} /></span></span>
+        <span className="favorite-photo"><FavoritePhoto key={item.image} image={item.image} /><span className="favorite-arrow"><ArrowUpRight size={20} /></span></span>
         <span className="favorite-category">{item.category}</span>
         <span className="favorite-line"><strong>{item.name}</strong><span className="price">{price(item.price)}</span></span>
         <span className="favorite-description">{item.description}</span>
       </button>)}
     </div>
-    {selected && <ItemDetails item={selected} demo={menu.status === 'demo'} close={() => setSelected(undefined)} />}
+    {selected && <ItemDetails item={selected} demo={demo} close={() => setSelected(undefined)} />}
   </section>
 }

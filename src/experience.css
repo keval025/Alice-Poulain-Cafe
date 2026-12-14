@@ -34,7 +34,7 @@
 .essay-chapters {
   display: grid;
   gap: clamp(1.5rem, 4vw, 4rem);
-  width: min(calc(100% - 2 * var(--gutter)), 74rem);
+  width: min(calc(100% - 2 * var(--page-gutter)), 74rem);
   padding: 0 0 var(--section-space);
   margin: 0 auto;
   list-style: none;
@@ -71,13 +71,13 @@
 .essay-progress { display: none; }
 
 [data-essay-motion] .essay-runway {
-  --essay-stage-height: calc(100svh - var(--header-height));
+  --essay-stage-height: calc(100svh - var(--header-offset));
   min-height: calc(var(--essay-stage-height) + clamp(86rem, 230svh, 176rem));
 }
 [data-essay-motion] .essay-stage {
   position: sticky;
   isolation: isolate;
-  top: var(--header-height);
+  top: var(--header-offset);
   height: var(--essay-stage-height);
   overflow: hidden;
   background-color: var(--essay-dark);
@@ -162,5 +162,8 @@
     gap: 0 var(--space-2);
   }
   .essay-chapter { grid-template-columns: minmax(0, 1fr); }
+  .essay-chapters { gap: var(--space-3); }
+  .essay-photo { aspect-ratio: 1.6; }
+  .essay-copy { padding: var(--space-3) var(--space-3) var(--space-4); }
   .essay-copy h3 { font-size: clamp(2.35rem, 1.7rem + 3vw, 3.8rem); }
 }

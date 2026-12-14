@@ -12,7 +12,7 @@ type GallerySource = ReturnType<typeof useGallery>
 
 const spreadSize = 4
 const cinematicSizes = '(max-width: 1510px) 90vw, 1360px'
-const printSizes = '(max-width: 580px) 45vw, (max-width: 1510px) 48vw, 640px'
+const printSizes = '(max-width: 820px) 45vw, (max-width: 1510px) 48vw, 640px'
 
 export function Gallery({ gallery }: { gallery: GallerySource }) {
   const [viewer, setViewer] = useState<{ index: number; open: boolean }>()
@@ -25,7 +25,7 @@ export function Gallery({ gallery }: { gallery: GallerySource }) {
     <div className="wrap">
       <div className="section-heading gallery-head">
         <div><Eyebrow>In pictures</Eyebrow><h2 id="gallery-title"><RevealLines first="The café" second={<em>in frames.</em>} /></h2></div>
-        {gallery.status === 'demo' && <span className="sample-note">Illustrative photography · Development placeholders</span>}
+        {import.meta.env.CAFE_DEV_SAMPLES && gallery.status === 'demo' && <span className="sample-note">Illustrative photography · Development placeholders</span>}
       </div>
       {gallery.status === 'loading' && <p role="status">Loading photographs…</p>}
       {gallery.status === 'error' && <div className="gallery-status">
@@ -35,7 +35,8 @@ export function Gallery({ gallery }: { gallery: GallerySource }) {
           gallery.retry()
         }}>Try again</button>
       </div>}
-      {gallery.status === 'ready' && gallery.items.length === 0 && <p role="status">Photographs will appear here soon.</p>}
+      {gallery.status === 'unavailable' && <p>Gallery photographs are currently unavailable.</p>}
+      {gallery.status === 'empty' && <p role="status">Photographs will appear here soon.</p>}
       <div className="gallery-grid">
         {spreads.map((spread, number) => <div className="gallery-spread" key={number}>
           {spread.map((photo, position) => {
@@ -46,7 +47,7 @@ export function Gallery({ gallery }: { gallery: GallerySource }) {
                   event.currentTarget.focus({ preventScroll: true })
                   setViewer({ index, open: true })
                 }}>
-                <GalleryImage photo={photo} sizes={position === 0 ? cinematicSizes : printSizes} />
+                <GalleryImage photo={photo} sizes={position === 0 || position === 3 || spread.length === 2 ? cinematicSizes : printSizes} />
                 <span className="gallery-pointer" aria-hidden="true" />
                 <span className="gallery-expand" aria-hidden="true"><Maximize2 size={18} /></span>
               </button>
@@ -62,14 +63,14 @@ export function Gallery({ gallery }: { gallery: GallerySource }) {
 }
 
 export function InstagramSection({ gallery }: { gallery: GallerySource }) {
-  const hasPublishedPhotos = gallery.status === 'ready' && gallery.items.length > 0
-  const curated = hasPublishedPhotos ? gallery.items.slice(0, 4) : gallery.status === 'demo' ? instagramPhotos : []
+  const demo = import.meta.env.CAFE_DEV_SAMPLES && gallery.status === 'demo'
+  const curated = gallery.status === 'ready' ? gallery.items.slice(0, 4) : demo ? instagramPhotos : []
 
   return <section className="instagram wrap" aria-labelledby="instagram-title">
     <div className="instagram-heading">
       <h2 id="instagram-title">A Little More <em>Alice.</em></h2>
       <a className="text-link" href={cafe.instagram} target="_blank" rel="noreferrer"><Instagram size={18} aria-hidden="true" /> @alicepoulaincafe</a>
-      {gallery.status === 'demo' && <p className="sample-note">Illustrative photography</p>}
+      {demo && <p className="sample-note">Illustrative photography</p>}
     </div>
     {curated.length > 0 && <div className="instagram-strip" role="region" aria-label="Curated photographs" tabIndex={0}>
       {curated.map((photo, index) => <figure key={photo.src + index}>

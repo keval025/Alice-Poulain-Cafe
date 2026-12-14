@@ -1,13 +1,12 @@
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { createRequire } from 'node:module'
+import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
 
 const require = createRequire(import.meta.url)
 const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE })
-process.env.VITE_SUPABASE_MENU_TABLE = ''
-process.env.VITE_SUPABASE_GALLERY_TABLE = ''
 const server = await createServer({ configLoader: 'native', cacheDir: 'node_modules/.vite/cafe-test', server: { host: '127.0.0.1', port: 0 } })
 await server.listen()
 const origin = server.resolvedUrls.local[0]
@@ -22,6 +21,7 @@ try {
   })
   await page.goto(origin)
   await page.locator('h1').waitFor()
+  assert.equal(await page.locator('.coffee-mood').count(), 0, 'Development samples never power mood suggestions')
   await page.evaluate(() => document.fonts.ready)
   assert(await page.evaluate(() => [...document.fonts].every((font) => font.status === 'loaded')), 'Self-hosted fonts loaded')
   const hero = page.locator('#home')
@@ -283,6 +283,7 @@ try {
   await checkLimitedMotion()
   assert.deepEqual(errors, [], 'Full-motion runtime and local resource errors')
   console.log('Ten viewport widths, motion preferences, menu, story, gallery, postcard flip, tilt, clipboard, share, map, and axe checks passed.')
+  await checkMobileLayouts()
   await checkSupabase()
 } finally {
   await browser.close()
@@ -479,16 +480,106 @@ async function checkAccessibility(page, view) {
   assert.deepEqual(violations, [], 'Automated accessibility scan for ' + view)
 }
 
+async function checkMobileLayouts() {
+  const page = await browser.newPage({ isMobile: true, hasTouch: true, reducedMotion: 'no-preference' })
+  const sizes = [[320, 568], [375, 667], [390, 844], [414, 896], [768, 1024], [1024, 1366], [568, 320], [844, 390], [1024, 768]]
+  const path = 'test-results/mobile-review'
+  await mkdir(path, { recursive: true })
+
+  try {
+    for (const [width, height] of sizes) {
+      await page.setViewportSize({ width, height })
+      await page.goto(origin)
+      await page.locator('h1').waitFor()
+      await page.evaluate(() => document.fonts.ready)
+      await page.locator('.hero-media img').evaluate(image => image.decode())
+      await page.waitForFunction(() => document.documentElement.dataset.motion === 'lite')
+      assert(await page.evaluate(() => document.documentElement.scrollWidth === innerWidth), `Page overflow at ${width}×${height}`)
+      const primary = await page.getByRole('link', { name: 'Explore Our Menu' }).boundingBox()
+      await page.screenshot({ path: `${path}/hero-${width}x${height}.png`, animations: 'disabled' })
+      assert(primary.width >= 44 && primary.height >= 43.9 && primary.y + primary.height <= height,
+        `Primary action at ${width}×${height}: ${JSON.stringify(primary)}`)
+      assert.equal(await page.locator('.menu-photo').count(), 0)
+      assert.equal(await page.locator('[data-essay-motion]').count(), 0)
+      assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior), 'smooth')
+
+      if (width === 320 || width === 568 || width === 844) {
+        const trigger = page.getByRole('button', { name: 'Open navigation' })
+        const triggerSize = await trigger.boundingBox()
+        assert(triggerSize.width >= 44 && triggerSize.height >= 44)
+        await page.locator('#story').evaluate(element => element.scrollIntoView({ behavior: 'instant' }))
+        const scroll = await page.evaluate(() => scrollY)
+        const { x, y, width: buttonWidth, height: buttonHeight } = await trigger.boundingBox()
+        await page.touchscreen.tap(x + buttonWidth / 2, y + buttonHeight / 2)
+        const dialog = page.getByRole('dialog', { name: 'navigation' })
+        const close = dialog.getByRole('button', { name: 'Close navigation' })
+        await dialog.waitFor()
+        assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).overflowY), 'hidden')
+        assert.equal(await page.evaluate(() => scrollY), scroll)
+        assert(await close.evaluate(element => document.activeElement === element))
+        await page.keyboard.press('Shift+Tab')
+        assert(await dialog.getByRole('link', { name: 'Instagram' }).evaluate(element => document.activeElement === element))
+        await page.keyboard.press('Tab')
+        assert(await close.evaluate(element => document.activeElement === element))
+        await page.screenshot({ path: `${path}/navigation-${width}x${height}.png`, animations: 'disabled' })
+        await page.keyboard.press('Escape')
+        await dialog.waitFor({ state: 'hidden' })
+        assert(await trigger.evaluate(element => document.activeElement === element))
+        assert.equal(await page.evaluate(() => scrollY), scroll)
+      }
+
+      if (width === 320 || width === 844) {
+        const product = page.locator('.menu-row').filter({ hasText: 'Butter Croissant' })
+        await product.tap()
+        const sheet = page.getByRole('dialog', { name: 'Butter Croissant' })
+        await sheet.getByRole('img').evaluate(image => image.decode())
+        const close = sheet.getByRole('button', { name: 'Close Butter Croissant' })
+        await page.screenshot({ path: `${path}/product-${width}x${height}.png`, animations: 'disabled' })
+        const closeSize = await close.boundingBox()
+        assert(closeSize.height >= 43.9 && closeSize.y >= 0 && closeSize.y + closeSize.height <= height,
+          `Product close control at ${width}×${height}: ${JSON.stringify(closeSize)}`)
+        await close.tap()
+        const galleryImage = page.getByRole('button', { name: /Enlarge a corner/i })
+        await galleryImage.tap()
+        const viewer = page.getByRole('dialog', { name: 'gallery lightbox' })
+        await viewer.getByRole('img').evaluate(image => image.decode())
+        await page.screenshot({ path: `${path}/lightbox-${width}x${height}.png`, animations: 'disabled' })
+        const next = viewer.getByRole('button', { name: 'Next photograph' })
+        const nextSize = await next.boundingBox()
+        assert(nextSize.width >= 44 && nextSize.height >= 44 && nextSize.y + nextSize.height <= height)
+        await next.tap()
+        await viewer.getByText('2 / 4').waitFor()
+        await viewer.getByRole('button', { name: 'Close gallery lightbox' }).tap()
+      }
+    }
+    console.log('Six touch viewport widths and three landscape dimensions passed mobile layout checks.')
+  } finally {
+    await page.close()
+  }
+}
+
 async function checkSupabase() {
   process.env.VITE_SUPABASE_URL = 'https://cafe-fixture.supabase.co'
   process.env.VITE_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_fixture'
-  process.env.VITE_SUPABASE_MENU_TABLE = 'public_menu'
-  process.env.VITE_SUPABASE_GALLERY_TABLE = 'public_gallery'
-  process.env.VITE_SUPABASE_IMAGE_BUCKET = 'cafe'
-  const fixture = await createServer({ configLoader: 'native', cacheDir: 'node_modules/.vite/cafe-data-test', server: { host: '127.0.0.1', port: 0 } })
+  const fixture = await createServer({
+    configLoader: 'native',
+    cacheDir: 'node_modules/.vite/cafe-data-test',
+    resolve: { alias: { './cafeSources': fileURLToPath(new URL('./fixtures/cafeSources.ts', import.meta.url)) } },
+    server: { host: '127.0.0.1', port: 0 },
+  })
   await fixture.listen()
 
   try {
+    const moodItems = [
+      { id: 'sweet', name: 'Fixture pastry', category: '  PASTRIES  ', price: 4.25 },
+      { id: 'energy', name: 'Fixture short pour', category: 'Espresso Drinks', price: 4 },
+      { id: 'cozy', name: 'Fixture tea', category: 'Tea', price: 5 },
+      { id: 'iced', name: 'Fixture iced drink', category: 'Iced–Tea', price: 4.75 },
+      { id: 'more-coffee1', name: 'Fixture filter coffee', category: 'Filter Coffee', price: 4 },
+      { id: 'more-coffee2', name: 'Fixture drip coffee', category: 'Drip Coffee', price: 4 },
+      { id: 'more-coffee3', name: 'Fixture coffee beyond limit', category: 'Coffee', price: 4 },
+      { id: 'accessory', name: 'Espresso Pastry Cup', category: 'Coffee Accessories', price: 16 },
+    ]
     const page = await browser.newPage({ reducedMotion: 'reduce' })
     let menuRequests = 0
     let allowMenuResponse
@@ -496,6 +587,7 @@ async function checkSupabase() {
     await page.route('https://cafe-fixture.supabase.co/rest/v1/**', async (route) => {
       assert.equal(route.request().method(), 'GET')
       assert.equal(route.request().headers().apikey, 'sb_publishable_fixture')
+      assert.equal(route.request().headers().authorization, 'Bearer sb_publishable_fixture')
       const path = new URL(route.request().url()).pathname
       if (path.endsWith('/public_gallery')) return route.fulfill({ json: [] })
       assert.equal(new URL(route.request().url()).searchParams.get('select'),
@@ -510,17 +602,20 @@ async function checkSupabase() {
       }, {
         id: 'missing', name: 'Item without optional fields', category: 'Other',
         price: '6.50', image_path: 'unavailable.webp', dietary: null, ingredients: null, featured: false,
-      }] })
+      }, ...moodItems] })
     })
     await page.route('https://cafe-fixture.supabase.co/storage/v1/object/public/cafe/espresso.webp', (route) =>
       route.fulfill({ path: 'public/images/coffee.webp' }))
     await page.route('https://cafe-fixture.supabase.co/storage/v1/object/public/cafe/unavailable.webp', (route) =>
       route.fulfill({ status: 404 }))
-    await page.goto(fixture.resolvedUrls.local[0])
+    await page.goto(fixture.resolvedUrls.local[0] + '#access_token=fixture_session_token&refresh_token=fixture_refresh_token')
     await page.getByText('Loading the menu…').waitFor()
     assert.equal(await page.locator('.skeleton i').count(), 3)
+    assert.equal(await page.locator('.coffee-mood').count(), 0)
     allowMenuResponse()
     await page.getByText('The café menu is temporarily unavailable.').waitFor()
+    await page.getByRole('link', { name: 'View the current menu on Toast' }).waitFor()
+    assert.equal(await page.locator('.coffee-mood').count(), 0)
     await page.getByText('Photographs will appear here soon.').waitFor()
     await page.getByRole('button', { name: 'Try again' }).click()
     await page.locator('.menu-row').getByText('Test Espresso').waitFor()
@@ -554,12 +649,42 @@ async function checkSupabase() {
     const missing = page.getByRole('dialog', { name: 'Item without optional fields' })
     await missing.getByText('Photograph unavailable').waitFor()
     assert.equal(await missing.locator('dl').count(), 0)
+    await page.keyboard.press('Escape')
+
+    const discovery = page.locator('.coffee-mood')
+    const summary = discovery.locator('summary')
+    await summary.getByText("What's Your Coffee Mood?").waitFor()
+    assert.equal(await discovery.getAttribute('open'), null, 'Mood discovery starts collapsed')
+    await summary.press('Enter')
+    assert.equal(await discovery.getByRole('radio').count(), 5)
+    assert.equal(await discovery.getByRole('list').count(), 0)
+    const slow = discovery.getByRole('radio', { name: 'A Slow Morning' })
+    await slow.press('Space')
+    assert.equal(await slow.isChecked(), true)
+    const suggestions = discovery.getByRole('list', { name: 'Menu suggestions for A Slow Morning' })
+    assert.deepEqual(await suggestions.locator('strong').allTextContents(),
+      ['Test Espresso', 'Fixture filter coffee', 'Fixture drip coffee'])
+    await discovery.getByText('3 suggestions for A Slow Morning.').waitFor({ state: 'attached' })
+    const suggestion = suggestions.getByRole('button', { name: /^Test Espresso/ })
+    await suggestion.press('Enter')
+    await details.getByText('$4.00', { exact: true }).waitFor()
+    await page.keyboard.press('Escape')
+    assert(await suggestion.evaluate(element => element === document.activeElement))
+    await slow.press('ArrowRight')
+    assert(await discovery.getByRole('radio', { name: 'Something Sweet' }).isChecked())
+    await discovery.getByRole('list', { name: 'Menu suggestions for Something Sweet' }).getByText('Fixture pastry').waitFor()
+    assert.equal(await discovery.getByText('Espresso Pastry Cup').count(), 0)
+    await discovery.locator('img').evaluate(image => image.decode())
+    await discovery.screenshot({ path: 'test-results/coffee-mood-desktop.png' })
+    await checkAccessibility(page, 'coffee mood')
+    assert.equal(menuRequests, 2, 'Mood discovery uses the existing menu response')
     await page.close()
 
     const empty = await browser.newPage({ viewport: { width: 320, height: 800 }, isMobile: true, hasTouch: true })
     await empty.route('https://cafe-fixture.supabase.co/rest/v1/**', route => route.fulfill({ json: [] }))
     await empty.goto(fixture.resolvedUrls.local[0])
     await empty.getByText('The café menu will be available here soon.').waitFor()
+    assert.equal(await empty.locator('.coffee-mood').count(), 0)
     assert.equal(await empty.getByRole('combobox', { name: 'Filter by dietary information' }).count(), 0)
     assert.equal(await empty.locator('.menu-photo').count(), 0)
     await empty.route('https://cafe-fixture.supabase.co/rest/v1/public_menu*', route => route.fulfill({
@@ -570,6 +695,7 @@ async function checkSupabase() {
     await empty.reload()
     const categoryBar = empty.getByRole('group', { name: 'Filter by category' })
     await categoryBar.waitFor()
+    assert.equal(await empty.locator('.coffee-mood').count(), 0, 'Unrecognized categories do not unlock discovery')
     assert(await categoryBar.evaluate(element => element.scrollWidth > element.clientWidth), 'Long mobile category lists scroll horizontally')
     await categoryBar.getByRole('button', { name: 'Fixture category 7' }).tap()
     assert(await categoryBar.evaluate(element => element.scrollLeft > 0))
@@ -580,6 +706,9 @@ async function checkSupabase() {
       json: [
         { id: 1, image_path: 'missing-gallery.webp', alt: 'A café counter', caption: 'At the counter' },
         { id: 2, image_path: 'gallery-fixture.webp', alt: 'Sunlight on a café table', caption: 'Window seat' },
+        { id: 3, image_path: 'https://cafe-fixture.supabase.co/storage/v1/object/sign/cafe/private.webp?token=fixture', alt: 'Private image' },
+        { id: 4, image_path: 'https://cafe-fixture.supabase.co/storage/v1/object/public/cafe/other.webp?token=fixture', alt: 'Tokenized image' },
+        { id: 5, image_path: '../other.webp', alt: 'Invalid object path' },
       ],
     }))
     await empty.route('https://cafe-fixture.supabase.co/storage/v1/object/public/cafe/missing-gallery.webp', route => route.fulfill({ status: 404 }))
@@ -594,8 +723,19 @@ async function checkSupabase() {
     await remoteLightbox.getByRole('img', { name: 'Sunlight on a café table' }).evaluate(image => image.decode())
     await remoteLightbox.getByText('2 / 2').waitFor()
     assert.equal(await empty.locator('.gallery .sample-note').count(), 0)
+    await empty.route('https://cafe-fixture.supabase.co/rest/v1/public_menu*', route => route.fulfill({
+      json: moodItems.filter(item => item.id === 'iced'),
+    }))
+    await empty.goto(fixture.resolvedUrls.local[0] + '?mood=fixture#menu')
+    const mobileMood = empty.locator('.coffee-mood')
+    await mobileMood.locator('summary').tap()
+    assert.equal(await mobileMood.getByRole('radio').count(), 1, 'Only supported moods are offered')
+    await mobileMood.locator('label').getByText('Something Refreshing').tap()
+    await mobileMood.getByRole('list').getByText('Fixture iced drink').waitFor()
+    assert(await empty.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    await mobileMood.screenshot({ path: 'test-results/coffee-mood-mobile.png' })
     await empty.close()
-    console.log('Mock Supabase menu states, dietary fields, item details, mobile category overflow, and available and missing gallery Storage images passed.')
+    console.log('Mock Supabase menu states, deterministic coffee moods, keyboard and mobile discovery, item details, and gallery Storage images passed.')
   } finally {
     await fixture.close()
   }

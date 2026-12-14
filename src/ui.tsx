@@ -42,8 +42,8 @@ export function MagneticAction({ children, ...props }: Parameters<typeof Action>
   return <span className="motion-magnet" {...pointer}><Action {...props}>{children}</Action></span>
 }
 
-export function Modal({ children, onClose, className = '', label, onKeyDown, open = true }: {
-  children: ReactNode; onClose: () => void; className?: string; label: string; onKeyDown?: KeyboardEventHandler<HTMLDialogElement>; open?: boolean
+export function Modal({ children, onClose, className = '', id, label, onKeyDown, open = true }: {
+  children: ReactNode; onClose: () => void; className?: string; id?: string; label: string; onKeyDown?: KeyboardEventHandler<HTMLDialogElement>; open?: boolean
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const close = () => {
@@ -61,11 +61,20 @@ export function Modal({ children, onClose, className = '', label, onKeyDown, ope
     }
   }, [open])
 
-  return <dialog ref={dialog} aria-label={label} className={'modal ' + className} onKeyDown={onKeyDown}
+  return <dialog ref={dialog} id={id} aria-label={label} className={'modal ' + className} onKeyDown={(event) => {
+    onKeyDown?.(event)
+    if (event.defaultPrevented || event.key !== 'Tab') return
+    const controls = [...event.currentTarget.querySelectorAll<HTMLElement>('a[href], button:not(:disabled), [tabindex="0"]')]
+    const edge = event.shiftKey ? controls[0] : controls.at(-1)
+    if (document.activeElement !== edge) return
+    event.preventDefault()
+    const next = event.shiftKey ? controls.at(-1) : controls[0]
+    next?.focus()
+  }}
     onCancel={(event) => { event.preventDefault(); close() }}
     onClick={(event) => { if (event.target === event.currentTarget) close() }}>
     <div className="modal-inner">
-      <button type="button" className="icon-button close" onClick={close} aria-label={'Close ' + label}><X size={23} /></button>
+      <button type="button" className="icon-button close" onClick={close} aria-label={'Close ' + label}><X size={23} aria-hidden="true" /></button>
       {children}
     </div>
   </dialog>

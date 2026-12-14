@@ -2,7 +2,7 @@
   "name": "alice-poulain-cafe",
   "version": "1.0.0",
   "scripts": {
-    "test": "node tests/site.mjs",
+    "test": "node --test tests/business-hours.test.mjs && node tests/site.mjs",
     "dev": "vite --configLoader native",
     "build": "tsc --noEmit && vite build --configLoader native",
     "lint": "eslint .",

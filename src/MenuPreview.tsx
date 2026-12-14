@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { type MenuItem, price } from './content'
 import { Monogram } from './ui'
 
-const desktopPreview = '(min-width: 821px)'
+const desktopPreview = '(min-width: 821px) and (hover: hover) and (pointer: fine)'
 
 export function useDesktopMenuPreview() {
   const [enabled, setEnabled] = useState(() => matchMedia(desktopPreview).matches)

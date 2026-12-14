@@ -12,14 +12,20 @@ const bundledPhotos = new Map([
   [photos.pastry.src, [716, 535]],
 ])
 
+export function bundledImageSources(src: string) {
+  const dimensions = bundledPhotos.get(src)
+  if (!dimensions) return undefined
+  const name = src.slice('/images/'.length, -'.webp'.length)
+  return `/images/gallery/${name}-360.webp 360w, ${src} ${dimensions[0]}w`
+}
+
 export function GalleryImage({ photo, sizes, lightbox = false, onUnavailable }: {
   photo: Photo; sizes?: string; lightbox?: boolean; onUnavailable?: () => void
 }) {
   const [failed, setFailed] = useState(false)
   const dimensions = bundledPhotos.get(photo.src)
   const [width, height] = dimensions ?? [760, 504]
-  const name = photo.src.slice('/images/'.length, -'.webp'.length)
-  const sources = dimensions && sizes ? `/images/gallery/${name}-360.webp 360w, ${photo.src} ${width}w` : undefined
+  const sources = sizes ? bundledImageSources(photo.src) : undefined
 
   return <span className="gallery-image">
     {failed ? <span className="gallery-image-unavailable" role="img" aria-label={'Photograph unavailable: ' + photo.alt}>
