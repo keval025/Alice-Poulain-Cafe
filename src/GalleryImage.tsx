@@ -9,6 +9,7 @@ const bundledPhotos = new Map([
   [photos.sharedCoffee.src, [760, 504]],
   [photos.espresso.src, [760, 504]],
   [photos.room.src, [716, 535]],
+  [photos.cup.src, [716, 535]],
   [photos.pastry.src, [716, 535]],
 ])
 

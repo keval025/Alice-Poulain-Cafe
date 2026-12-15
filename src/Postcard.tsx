@@ -72,6 +72,8 @@ export function Postcard() {
           <div className="postcard-face postcard-front" inert={flipped} aria-hidden={flipped}>
             <div className="postcard-art">
               <img src="/images/austin-postcard.webp" alt="Illustrated view of the Austin skyline across Lady Bird Lake at sunset"
+                srcSet="/images/austin-postcard-560.webp 560w, /images/austin-postcard.webp 1000w"
+                sizes="(max-width: 820px) 90vw, (max-width: 1510px) 45vw, 660px"
                 loading="lazy" decoding="async" width="1000" height="667" />
               <h3 className="postcard-greeting"><span>With Love,</span>{' '}<span>From Austin.</span></h3>
               <Postage />

@@ -6,12 +6,17 @@ import { Action, Eyebrow, Monogram, Modal, RevealLines, Wordmark } from './ui'
 import { MenuSection, Favorites } from './Menu'
 import { Gallery, InstagramSection } from './Gallery'
 import { Hero } from './Hero'
-import { useEditorialReveals, useMotionMode, usePageMotion, type SectionId } from './motion'
+import { useEditorialReveals, useMotionMode, usePageMotion, type MotionMode } from './motion'
 import { Experience } from './Experience'
 import { Postcard } from './Postcard'
 import { OpeningHours } from './OpeningHours'
+import { bundledImageSources } from './GalleryImage'
 
-function Header({ headerRef, scrolled, active }: { headerRef: RefObject<HTMLElement | null>; scrolled: boolean; active: SectionId }) {
+function Header({ main, progress, mode }: {
+  main: RefObject<HTMLElement | null>; progress: RefObject<HTMLDivElement | null>; mode: MotionMode
+}) {
+  const headerRef = useRef<HTMLElement>(null)
+  const { scrolled, active } = usePageMotion(main, headerRef, progress, mode)
   const [open, setOpen] = useState(false)
   useEffect(() => {
     const compact = matchMedia('(max-width: 820px), (max-width: 1024px) and (pointer: coarse)')
@@ -75,11 +80,15 @@ function Story() {
       </div>
       <div className="story-visual">
         <figure className="story-lead">
-          <img src={photos.room.src} alt={photos.room.alt} loading="lazy" width="716" height="535" data-reveal="image" />
+          <img src={photos.room.src} srcSet={bundledImageSources(photos.room.src)}
+            sizes="(max-width: 820px) 76vw, (max-width: 1510px) 48vw, 716px"
+            alt={photos.room.alt} loading="lazy" decoding="async" width="716" height="535" data-reveal="image" />
           <figcaption>Window light · Illustrative photography</figcaption>
         </figure>
         <figure className="story-detail photo-plate">
-          <img src={photos.cup.src} alt={photos.cup.alt} loading="lazy" width="716" height="535" />
+          <img src={photos.cup.src} srcSet={bundledImageSources(photos.cup.src)}
+            sizes="(max-width: 820px) 34vw, (max-width: 1510px) 23vw, 360px"
+            alt={photos.cup.alt} loading="lazy" decoding="async" width="716" height="535" />
           <figcaption>Take your time.</figcaption>
         </figure>
       </div>
@@ -98,6 +107,7 @@ function Visit() {
       <div className="visit-copy">
         <h3>Address</h3>
         <address><strong>{cafe.name}</strong>{cafeAddress.map(line => <span key={line}>{line}</span>)}</address>
+        <p className="visit-price">{cafe.priceRange} per person</p>
         <div className="visit-actions"><Action href={cafe.directions} external>Get Directions</Action></div>
       </div>
       <OpeningHours />
@@ -124,7 +134,7 @@ function Footer() {
         <div className="footer-social"><a href={cafe.directions} target="_blank" rel="noreferrer">Get Directions <ArrowUpRight size={14} /></a><a href={cafe.instagram} target="_blank" rel="noreferrer">Instagram <ArrowUpRight size={14} /></a></div>
       </div>
       <div className="footer-brand"><Wordmark footer /></div>
-      <div className="footer-bottom"><small>© {new Date().getFullYear()} Alice Poulain Cafe</small><a href="#home">Back to top <ArrowUp size={16} /></a></div>
+      <div className="footer-bottom"><small suppressHydrationWarning>© {new Date().getFullYear()} Alice Poulain Cafe</small><a href="#home">Back to top <ArrowUp size={16} /></a></div>
     </div>
   </footer>
 }
@@ -133,10 +143,8 @@ export default function App() {
   const menu = useMenu()
   const gallery = useGallery()
   const main = useRef<HTMLElement>(null)
-  const header = useRef<HTMLElement>(null)
   const progress = useRef<HTMLDivElement>(null)
   const mode = useMotionMode()
-  const navigation = usePageMotion(main, header, progress, mode)
   useEditorialReveals(main, mode)
   useLayoutEffect(() => {
     // React may mount after the browser's initial fragment lookup.
@@ -148,7 +156,7 @@ export default function App() {
 
   return <>
     <a className="skip" href="#main">Skip to main content <ArrowDownRight size={15} /></a>
-    <Header headerRef={header} {...navigation} />
+    <Header main={main} progress={progress} mode={mode} />
     <div className="progress" ref={progress} aria-hidden="true" />
     <main id="main" tabIndex={-1} ref={main}>
       <Hero />

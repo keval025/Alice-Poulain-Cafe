@@ -3,6 +3,7 @@ export const cafeAddress = ['2214 S 1st St', 'Austin, TX 78704', 'United States'
 export const cafe = {
   name: 'Alice Poulain Cafe',
   address: cafeAddress.join(', '),
+  priceRange: '$10–20',
   instagram: 'https://www.instagram.com/alicepoulaincafe',
   directions: 'https://www.google.com/maps/dir/?api=1&destination=66VR%2BFJ%20Austin%2C%20Texas',
   map: 'https://maps.google.com/maps?q=Alice%20Poulain%20Cafe%202214%20S%201st%20St%20Austin&z=15&output=embed',

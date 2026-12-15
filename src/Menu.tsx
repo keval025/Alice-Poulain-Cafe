@@ -1,14 +1,21 @@
-﻿import { useRef, useState } from 'react'
+import { lazy, Suspense, useRef, useState } from 'react'
 import { ArrowUpRight, Coffee, Search, X } from 'lucide-react'
 import { cafe, price, type MenuItem } from './content'
 import { type useMenu } from './data'
 import { Eyebrow, Modal } from './ui'
 import { MenuPreview, useDesktopMenuPreview } from './MenuPreview'
-import { CoffeeMood } from './CoffeeMood'
 import { bundledImageSources } from './GalleryImage'
 import './menu.css'
 
 type MenuSource = ReturnType<typeof useMenu>
+const CoffeeMood = lazy(async () => {
+  try {
+    const { CoffeeMood } = await import('./CoffeeMood')
+    return { default: CoffeeMood }
+  } catch {
+    return { default: () => <p role="status">Coffee Mood is temporarily unavailable.</p> }
+  }
+})
 
 function ItemPhoto({ image, name, demo }: { image: string; name: string; demo: boolean }) {
   const [failed, setFailed] = useState(false)
@@ -93,13 +100,15 @@ export function MenuSection({ menu }: { menu: MenuSource }) {
               </label>}
             </div>
           </div>}
-          {menu.status === 'loading' && <div role="status" className="skeleton"><span>Loading the menu…</span>{[1, 2, 3].map((i) => <i key={i} aria-hidden="true" />)}</div>}
+          <p role="status">
+            {menu.status === 'loading' && 'Loading the menu…'}
+            {menu.status === 'empty' && 'The café menu will be available here soon.'}
+            {menu.status === 'error' && 'The café menu is temporarily unavailable.'}
+          </p>
+          {menu.status === 'loading' && <div className="skeleton" aria-hidden="true">{[1, 2, 3].map((i) => <i key={i} />)}</div>}
           {(menu.status === 'unavailable' || menu.status === 'empty' || menu.status === 'error') && <div className="state">
-            {menu.status === 'empty' && <p role="status">The café menu will be available here soon.</p>}
-            {menu.status === 'error' && <>
-              <p role="status">The café menu is temporarily unavailable.</p>
-              <button type="button" className="text-button" onClick={() => { menuSection.current?.focus({ preventScroll: true }); menu.retry() }}>Try again</button>
-            </>}
+            {menu.status === 'error' && <button type="button" className="text-button"
+              onClick={() => { menuSection.current?.focus({ preventScroll: true }); menu.retry() }}>Try again</button>}
             <a className="text-link" href={cafe.hoursSource} target="_blank" rel="noreferrer">View the current menu on Toast <ArrowUpRight size={16} aria-hidden="true" /></a>
           </div>}
           {(menu.status === 'ready' || demo) && <>
@@ -131,7 +140,7 @@ export function MenuSection({ menu }: { menu: MenuSource }) {
         {desktop && display && <MenuPreview key={display.image ? 'with-photo' : 'without-photo'} item={display} />}
         {desktop && menu.status === 'loading' && <div className="menu-photo-skeleton" aria-hidden="true" />}
       </div>
-      {menu.status === 'ready' && <CoffeeMood items={menu.items} onOpenItem={setSelected} />}
+      {menu.status === 'ready' && <Suspense fallback={null}><CoffeeMood items={menu.items} onOpenItem={setSelected} /></Suspense>}
     </div>
     {selected && <ItemDetails item={selected} demo={demo} close={() => setSelected(undefined)} />}
   </section>

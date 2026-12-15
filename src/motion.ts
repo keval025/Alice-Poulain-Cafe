@@ -23,7 +23,7 @@ function getMotionMode(): MotionMode {
 }
 
 export function useMotionMode() {
-  const [mode, setMode] = useState(getMotionMode)
+  const [mode, setMode] = useState<MotionMode>('lite')
 
   useEffect(() => {
     const preference = matchMedia(reducedMotionQuery)
@@ -70,7 +70,6 @@ export function usePageMotion(
       const element = main.querySelector<HTMLElement>('#' + id)
       return element ? [{ id, element, top: 0 }] : []
     })
-    const desktop = matchMedia(desktopMotionQuery)
     let viewport = 0
     let scrollDistance = 0
     let activationLine = 0
@@ -104,7 +103,7 @@ export function usePageMotion(
       }
 
       progress?.style.setProperty('--progress', String(scrollDistance > 0 ? Math.min(position / scrollDistance, 1) : 0))
-      const offset = mode === 'full' && desktop.matches ? Math.min(position * .045, 24) : 0
+      const offset = mode === 'full' ? Math.min(position * .045, 24) : 0
       if (offset !== parallax) {
         hero?.style.setProperty('--hero-parallax', offset + 'px')
         parallax = offset
@@ -268,8 +267,11 @@ export function usePointerMotion<T extends HTMLElement>(effect: 'magnet' | 'cue'
   const pointer = useRef<{ target: T; rect: DOMRect; scrollX: number; scrollY: number } | null>(null)
   const position = useRef({ x: 0, y: 0 })
   const frame = useRef(0)
+  const removeListeners = useRef<() => void>(undefined)
 
   function clear() {
+    removeListeners.current?.()
+    removeListeners.current = undefined
     cancelAnimationFrame(frame.current)
     frame.current = 0
     const target = pointer.current?.target
@@ -279,24 +281,23 @@ export function usePointerMotion<T extends HTMLElement>(effect: 'magnet' | 'cue'
     pointer.current = null
   }
 
-  useEffect(() => {
-    const media = matchMedia(fineMotionQuery)
-    const preference = matchMedia(reducedMotionQuery)
-    window.addEventListener('resize', clear)
-    media.addEventListener('change', clear)
-    preference.addEventListener('change', clear)
-    return () => {
-      window.removeEventListener('resize', clear)
-      media.removeEventListener('change', clear)
-      preference.removeEventListener('change', clear)
-      clear()
-    }
-  }, [])
+  useEffect(() => clear, [])
 
   function move(event: PointerEvent<T>) {
     if (event.pointerType !== 'mouse' || document.documentElement.dataset.motion !== 'full') return
     if (pointer.current?.target !== event.currentTarget) {
-      if (!matchMedia(fineMotionQuery).matches) return
+      const media = matchMedia(fineMotionQuery)
+      if (!media.matches) return
+      clear()
+      const preference = matchMedia(reducedMotionQuery)
+      window.addEventListener('resize', clear)
+      media.addEventListener('change', clear)
+      preference.addEventListener('change', clear)
+      removeListeners.current = () => {
+        window.removeEventListener('resize', clear)
+        media.removeEventListener('change', clear)
+        preference.removeEventListener('change', clear)
+      }
       const target = event.currentTarget
       pointer.current = { target, rect: target.getBoundingClientRect(), scrollX: window.scrollX, scrollY: window.scrollY }
     }

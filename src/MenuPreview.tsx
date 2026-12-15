@@ -5,11 +5,12 @@ import { Monogram } from './ui'
 const desktopPreview = '(min-width: 821px) and (hover: hover) and (pointer: fine)'
 
 export function useDesktopMenuPreview() {
-  const [enabled, setEnabled] = useState(() => matchMedia(desktopPreview).matches)
+  const [enabled, setEnabled] = useState(false)
 
   useEffect(() => {
     const media = matchMedia(desktopPreview)
     const sync = () => setEnabled(media.matches)
+    sync()
     media.addEventListener('change', sync)
     return () => media.removeEventListener('change', sync)
   }, [])

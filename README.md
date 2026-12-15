@@ -28,11 +28,11 @@ The mobile browser checks cover touch layouts at 320, 375, 390, 414, 768, and 10
 - `src/Gallery.tsx` and `src/gallery.css` lay out the gallery and curated Instagram strip. `src/GalleryImage.tsx` handles responsive sources and failed images. `src/Lightbox.tsx` handles full-screen browsing, zoom, and swipe gestures.
 - `src/Postcard.tsx` and `src/postcard.css` provide the illustrated Visit postcard, its two faces, and the address, directions, and sharing controls.
 - `src/ui.tsx` contains shared controls and the accessible native dialog. `src/styles.css` contains the design tokens and responsive layout.
-- `src/motion.ts` and `src/motion.css` provide shared reveal, navigation, and pointer behavior. `src/scrollEssay.ts` contains the desktop photo essay timeline, loaded on demand with GSAP ScrollTrigger.
+- `src/motion.ts` and `src/motion.css` provide shared reveal, navigation, and pointer behavior. `src/scrollEssay.ts` contains the browser-native desktop photo essay timeline, loaded near the section.
 - `src/content.ts` contains business details, development samples, and image references. `src/businessHours.ts` contains the regular schedule and Chicago-time status calculation.
-- `public/images/` contains generated WebP placeholders. Replace `hero.webp`, `hero-small.webp`, `window.webp`, `coffee.webp`, `pastry.webp`, `pour.webp`, `gallery-room.webp`, `espresso.webp`, `powdered-pastries.webp`, and `shared-coffee.webp` with approved café photography. The postcard uses an illustrated Austin view in `austin-postcard.webp`. Update image descriptions in `src/content.ts` and the postcard when replacing images. Keep the hero filenames for social sharing metadata.
+- `public/images/` contains the editorial illustrations and generated photography. When replacing the hero artwork, update the AVIF and WebP variants in `src/heroImage.ts` and the 1200 × 630 JPEG at `public/images/social-preview.jpg`. The postcard uses `austin-postcard.webp` and a smaller WebP variant. Update image descriptions alongside any artwork changes.
 - `public/images/gallery/` contains 360-pixel WebP variants of the bundled gallery and Instagram assets. Update these alongside their originals and update the intrinsic dimensions in `src/GalleryImage.tsx` when replacing the bundled photos. A configured gallery uses the supplied image files.
-- Cormorant Garamond, DM Sans, and La Belle Aurore are self-hosted under their SIL Open Font Licenses in `public/fonts/`. The postcard uses [La Belle Aurore](https://fonts.google.com/specimen/La+Belle+Aurore) for its handwritten lettering.
+- Cormorant Garamond, DM Sans, and La Belle Aurore are self-hosted as WOFF2 under their SIL Open Font Licenses in `public/fonts/`. The Cormorant and DM Sans files cover Latin and Latin Extended text. Other scripts use the system font fallback. The postcard uses [La Belle Aurore](https://fonts.google.com/specimen/La+Belle+Aurore) for its handwritten lettering.
 
 ## Supabase
 
@@ -54,7 +54,7 @@ When the existing backend provides approved public data, confirm the project ref
 
 The image resolver accepts HTTPS image URLs and relative object paths in a verified public bucket. Signed and authenticated Supabase Storage URLs are rejected. The menu and gallery show an image placeholder if the object fails to load. [Supabase Storage buckets](https://supabase.com/docs/guides/storage/buckets/fundamentals)
 
-`src/data.ts` shares in-flight requests and caches successful results, including empty responses, until the page reloads. Configured sources report loading, empty, and retryable error states independently. The Supabase Data API client sets a request timeout. Sample menu and gallery records are available only when running the development server. Browser tests inject synthetic sources to exercise this behavior.
+`src/data.ts` starts configured reads during browser idle time with a short deadline, shares in-flight requests, and caches successful results, including empty responses, until the page reloads. Configured sources report loading, empty, and retryable error states independently. The Supabase Data API client sets a request timeout. Sample menu and gallery records are available only when running the development server. Browser tests inject synthetic sources to exercise this behavior.
 
 The menu builds its dietary filter from the labels supplied in `dietary`. Desktop previews load near the menu and crossfade after the incoming photo decodes. The mobile detail sheet requests its photograph on open.
 
@@ -62,4 +62,6 @@ Coffee Mood uses the same published menu response. It matches complete category 
 
 ## Deployment
 
-Set `SITE_URL` to the production origin before building to generate the canonical tag, absolute Open Graph image, and sitemap link in `robots.txt`. The build generates `sitemap.xml` when the production origin is supplied. Serve the contents of `dist/` at the site root.
+The production build pre-renders the homepage to HTML using `src/prerender.tsx`. The entry point hydrates that HTML to enable interactive features. Serve the contents of `dist/` at the site root.
+
+Set `SITE_URL` to the production origin before building. This adds the canonical URL, absolute social image URLs, `sitemap.xml`, and the sitemap entry in `robots.txt`.

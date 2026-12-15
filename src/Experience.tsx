@@ -3,6 +3,7 @@ import { ArrowDownRight } from 'lucide-react'
 import { photos } from './content'
 import { useScrollEssay, type MotionMode } from './motion'
 import { Eyebrow } from './ui'
+import { bundledImageSources } from './GalleryImage'
 import './experience.css'
 
 const chapters = [
@@ -60,7 +61,9 @@ export function Experience({ mode }: { mode: MotionMode }) {
         <ol className="essay-chapters" role="list">
           {chapters.map(({ title, copy, photo, width, height, tone }, index) => <li className="essay-chapter" key={title} data-tone={tone}>
             <div className="essay-photo">
-              <img src={photo.src} alt={photo.alt} width={width} height={height} loading="lazy" decoding="async" />
+              <img src={photo.src} srcSet={bundledImageSources(photo.src)}
+                sizes="(max-width: 730px) 90vw, (max-width: 899px) 55vw, 760px"
+                alt={photo.alt} width={width} height={height} loading="lazy" decoding="async" />
             </div>
             <div className="essay-copy">
               <p className="essay-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</p>

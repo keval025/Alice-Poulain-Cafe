@@ -27,7 +27,7 @@ try {
   const hero = page.locator('#home')
   await page.getByRole('heading', { name: 'A Little Taste of Somewhere Lovely.' }).waitFor()
   assert.equal(await hero.evaluate((element) => element.getAnimations({ subtree: true }).length), 0, 'Reduced motion skips the hero entrance')
-  await checkHeroImage(page, '/images/hero.webp')
+  await checkHeroImage(page, '/images/hero-landscape-1152.webp')
   const heroBounds = await hero.boundingBox()
   assert(Math.abs(heroBounds.y + heroBounds.height - 900) < 2, 'Masthead and hero fill the desktop viewport')
   for (const width of [320, 375, 390, 630, 631, 768, 920, 1024, 1440, 1920]) {
@@ -149,7 +149,7 @@ try {
   await mobile.goto(origin)
   await mobile.locator('h1').waitFor()
   await mobile.evaluate(() => document.fonts.ready)
-  await checkHeroImage(mobile, '/images/hero-small.webp')
+  await checkHeroImage(mobile, '/images/hero-portrait-480.avif')
   const mobileMenuAction = await mobile.getByRole('link', { name: 'Explore Our Menu' }).boundingBox()
   assert(mobileMenuAction.height >= 44 && mobileMenuAction.y + mobileMenuAction.height < 844, 'Mobile CTA is touch sized and above the fold')
   await mobile.screenshot({ path: 'test-results/mobile-hero.png' })
@@ -405,7 +405,7 @@ async function checkScrollEssay(page) {
   assert(await stage.evaluate(element => Math.abs(element.getBoundingClientRect().top - parseFloat(getComputedStyle(element).top)) < 2))
   const previous = await showChapter(1)
   assert(tones.has(previous), 'Scrolling back restores the earlier chapter')
-  assert(await chapters.nth(1).locator('img').evaluate(element => element.style.transform.includes('scale')))
+  assert(await chapters.nth(1).locator('img').evaluate(element => getComputedStyle(element).transform !== 'none'))
   assert.equal(await essay.locator('.essay-progress-chapter[data-current]').count(), 1)
 
   await page.setViewportSize({ width: 768, height: 900 })
@@ -464,7 +464,7 @@ async function checkHeroImage(page, expectedPath) {
   const image = await page.locator('.hero-media img').evaluate(async (element) => {
     await element.decode()
     const requests = performance.getEntriesByType('resource')
-      .filter((entry) => /\/images\/hero(?:-small)?\.webp$/.test(entry.name))
+      .filter((entry) => /\/images\/hero(?:-[\w-]+)?\.(?:webp|avif)$/.test(entry.name))
       .map((entry) => ({ path: new URL(entry.name).pathname, initiator: entry.initiatorType }))
     return { path: new URL(element.currentSrc).pathname, requests }
   })

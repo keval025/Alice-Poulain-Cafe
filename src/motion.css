@@ -96,7 +96,7 @@
 :root[data-motion="lite"] .hero-scroll svg,
 :root[data-motion="lite"] .marquee-track { animation: none; }
 :root[data-motion="lite"] .hero-frame::after { content: none; }
-:root[data-motion="lite"] .hero-line > * { animation-name: hero-detail; }
+:root[data-motion="lite"] .hero-line > * { animation-name: none; }
 :root[data-motion="lite"] .marquee-toggle { display: none; }
 :root[data-motion="lite"] .favorite:is(:hover, :focus-visible) img { transform: none; }
 

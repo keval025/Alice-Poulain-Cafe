@@ -1,5 +1,6 @@
 import { ArrowDown } from 'lucide-react'
 import { MagneticAction } from './ui'
+import { heroLandscape, heroPortrait, heroPortraitAvif } from './heroImage'
 
 export function Hero() {
   return <section className="hero" id="home" tabIndex={-1} aria-labelledby="hero-title">
@@ -18,8 +19,11 @@ export function Hero() {
     <figure className="hero-figure">
       <div className="hero-frame">
         <picture className="hero-media">
-          <source media="(max-width: 630px)" srcSet="/images/hero-small.webp" width="760" height="1000" />
-          <img src="/images/hero.webp" alt="Illustration of a sunlit café counter with a brass espresso machine and pastries" fetchPriority="high" width="1536" height="1024" />
+          <source {...heroPortraitAvif} width="760" height="1000" />
+          <source {...heroPortrait} width="760" height="1000" />
+          <img src="/images/hero.webp" srcSet={heroLandscape.srcSet} sizes={heroLandscape.sizes}
+            alt="Illustration of a sunlit café counter with a brass espresso machine and pastries"
+            fetchPriority="high" width="1536" height="1024" />
         </picture>
       </div>
       <figcaption>Illustrative café scene</figcaption>

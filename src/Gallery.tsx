@@ -5,10 +5,10 @@ import { type useGallery } from './data'
 import { Eyebrow, RevealLines } from './ui'
 import { usePointerMotion } from './motion'
 import { GalleryImage } from './GalleryImage'
-import { Lightbox } from './Lightbox'
 import './gallery.css'
 
 type GallerySource = ReturnType<typeof useGallery>
+type LightboxComponent = typeof import('./Lightbox').Lightbox
 
 const spreadSize = 4
 const cinematicSizes = '(max-width: 1510px) 90vw, 1360px'
@@ -16,10 +16,33 @@ const printSizes = '(max-width: 820px) 45vw, (max-width: 1510px) 48vw, 640px'
 
 export function Gallery({ gallery }: { gallery: GallerySource }) {
   const [viewer, setViewer] = useState<{ index: number; open: boolean }>()
+  const [Lightbox, setLightbox] = useState<LightboxComponent>()
+  const [viewerStatus, setViewerStatus] = useState('')
+  const pending = useRef(false)
   const section = useRef<HTMLElement>(null)
   const pointer = usePointerMotion<HTMLButtonElement>('cue')
   const spreads = Array.from({ length: Math.ceil(gallery.items.length / spreadSize) }, (_, number) =>
     gallery.items.slice(number * spreadSize, (number + 1) * spreadSize))
+
+  async function showPhoto(index: number, opener: HTMLButtonElement) {
+    if (pending.current) return
+    if (Lightbox) {
+      setViewer({ index, open: true })
+      return
+    }
+    pending.current = true
+    setViewerStatus('Loading photo viewer…')
+    try {
+      const module = await import('./Lightbox')
+      setLightbox(() => module.Lightbox)
+      if (document.activeElement === opener) setViewer({ index, open: true })
+      setViewerStatus('')
+    } catch {
+      setViewerStatus('The photo viewer could not load. Refresh the page and try again.')
+    } finally {
+      pending.current = false
+    }
+  }
 
   return <section className="gallery section-space paper" id="gallery" tabIndex={-1} aria-labelledby="gallery-title" ref={section}>
     <div className="wrap">
@@ -27,16 +50,19 @@ export function Gallery({ gallery }: { gallery: GallerySource }) {
         <div><Eyebrow>In pictures</Eyebrow><h2 id="gallery-title"><RevealLines first="The café" second={<em>in frames.</em>} /></h2></div>
         {import.meta.env.CAFE_DEV_SAMPLES && gallery.status === 'demo' && <span className="sample-note">Illustrative photography · Development placeholders</span>}
       </div>
-      {gallery.status === 'loading' && <p role="status">Loading photographs…</p>}
+      <p className="gallery-status-message" role="status">
+        {gallery.status === 'loading' && 'Loading photographs…'}
+        {gallery.status === 'error' && 'The gallery is temporarily unavailable.'}
+        {gallery.status === 'empty' && 'Photographs will appear here soon.'}
+        {viewerStatus}
+      </p>
       {gallery.status === 'error' && <div className="gallery-status">
-        <p role="status">The gallery is temporarily unavailable.</p>
         <button className="text-button" type="button" onClick={() => {
           section.current?.focus({ preventScroll: true })
           gallery.retry()
         }}>Try again</button>
       </div>}
       {gallery.status === 'unavailable' && <p>Gallery photographs are currently unavailable.</p>}
-      {gallery.status === 'empty' && <p role="status">Photographs will appear here soon.</p>}
       <div className="gallery-grid">
         {spreads.map((spread, number) => <div className="gallery-spread" key={number}>
           {spread.map((photo, position) => {
@@ -44,8 +70,9 @@ export function Gallery({ gallery }: { gallery: GallerySource }) {
             return <figure className="gallery-frame" key={photo.src + index}>
               <button type="button" aria-haspopup="dialog" aria-label={'Enlarge ' + (photo.caption || photo.alt)} {...pointer}
                 onClick={(event) => {
+                  if (pending.current) return
                   event.currentTarget.focus({ preventScroll: true })
-                  setViewer({ index, open: true })
+                  void showPhoto(index, event.currentTarget)
                 }}>
                 <GalleryImage photo={photo} sizes={position === 0 || position === 3 || spread.length === 2 ? cinematicSizes : printSizes} />
                 <span className="gallery-pointer" aria-hidden="true" />
@@ -57,7 +84,7 @@ export function Gallery({ gallery }: { gallery: GallerySource }) {
         </div>)}
       </div>
     </div>
-    {viewer && gallery.items[viewer.index] && <Lightbox items={gallery.items} index={viewer.index} open={viewer.open}
+    {Lightbox && viewer && gallery.items[viewer.index] && <Lightbox items={gallery.items} index={viewer.index} open={viewer.open}
       change={(index) => setViewer({ index, open: true })} close={() => setViewer({ ...viewer, open: false })} />}
   </section>
 }

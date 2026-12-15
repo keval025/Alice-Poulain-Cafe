@@ -4,15 +4,17 @@ import { cafe } from './content'
 import { formatHours, isOpenAt, regularHours, timeZone } from './businessHours'
 
 export function OpeningHours() {
-  const [open, setOpen] = useState(() => isOpenAt(new Date(), regularHours))
+  const [open, setOpen] = useState<boolean>()
 
   useEffect(() => {
     let timer: number
     function update() {
       window.clearTimeout(timer)
       const now = Date.now()
-      setOpen(isOpenAt(new Date(now), regularHours))
-      timer = window.setTimeout(update, 60_000 - (now % 60_000))
+      if (!document.hidden) {
+        setOpen(isOpenAt(new Date(now), regularHours))
+        timer = window.setTimeout(update, 60_000 - (now % 60_000))
+      }
     }
     update()
     window.addEventListener('focus', update)
@@ -26,7 +28,7 @@ export function OpeningHours() {
 
   return <div className="visit-hours" data-time-zone={timeZone}>
     <h3>Opening hours</h3>
-    <p role="status" className="hours-status">{open === undefined ? 'Current hours unavailable' : open ? 'Open Now' : 'Closed'}</p>
+    <p role="status" className="hours-status">{open === undefined ? 'Regular hours' : open ? 'Open Now' : 'Closed'}</p>
     <dl>
       <div><dt>Monday</dt><dd>{formatHours(regularHours.Mon)}</dd></div>
       <div><dt>Tuesday–Friday</dt><dd>{formatHours(regularHours.Tue)}</dd></div>

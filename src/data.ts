@@ -48,8 +48,16 @@ export function createSource<T>(read?: () => Promise<T[]>, demo?: T[]) {
 }
 
 export function useSource<T>(source: ReturnType<typeof createSource<T>>) {
-  const result = useSyncExternalStore(source.subscribe, source.snapshot)
-  useEffect(() => { source.load() }, [source])
+  const result = useSyncExternalStore(source.subscribe, source.snapshot, source.snapshot)
+  useEffect(() => {
+    if (result.status !== 'loading') return
+    if (typeof window.requestIdleCallback === 'function') {
+      const task = window.requestIdleCallback(source.load, { timeout: 1000 })
+      return () => window.cancelIdleCallback(task)
+    }
+    const timer = window.setTimeout(source.load, 0)
+    return () => window.clearTimeout(timer)
+  }, [result.status, source])
   return { ...result, retry: source.retry }
 }
 
