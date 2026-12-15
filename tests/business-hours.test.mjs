@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { isOpenAt, regularHours } from '../src/businessHours.ts'
+import { formatWeek, isOpenAt, regularHours } from '../src/businessHours.ts'
 
 const at = (instant, hours = regularHours) => isOpenAt(new Date(instant), hours)
 
@@ -34,4 +34,15 @@ test('incomplete or invalid opening hours produce no status', () => {
   assert.equal(at('2026-12-15T18:00:00Z', { ...regularHours, Sun: undefined }), undefined)
   assert.equal(at('2026-12-15T18:00:00Z', { ...regularHours, Tue: [480, 480] }), undefined)
   assert.equal(at('2026-12-15T18:00:00Z', { ...regularHours, Wed: { opens: 480, closes: 900 } }), undefined)
+})
+
+test('the displayed schedule splits a day with different hours out of its range', () => {
+  const hours = { ...regularHours, Thu: [540, 900] }
+  assert.deepEqual(formatWeek(hours), [
+    { days: 'Monday', hours: 'Closed' },
+    { days: 'Tuesday–Wednesday', hours: '8 am–3 pm' },
+    { days: 'Thursday', hours: '9 am–3 pm' },
+    { days: 'Friday', hours: '8 am–3 pm' },
+    { days: 'Saturday–Sunday', hours: '8 am–2 pm' },
+  ])
 })

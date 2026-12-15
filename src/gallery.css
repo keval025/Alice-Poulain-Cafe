@@ -29,25 +29,13 @@
   aspect-ratio: 2.2;
 }
 .gallery-frame:first-child img { object-position: center 59%; }
-.gallery-frame:not(:first-child) {
-  --print-angle: -1.85deg;
-  padding: clamp(.45rem, 1vw, .9rem);
-  border: 1px solid var(--rule);
-  background: var(--cream) url('/images/grain.webp');
-  background-blend-mode: soft-light;
-  box-shadow: 0 .65rem 1.7rem #2b1d1720;
-  rotate: var(--print-angle);
-}
-.gallery-frame:nth-child(2) { grid-area: 2 / 2 / auto / 8; }
+.gallery-frame:nth-child(2) { grid-area: 2 / 1 / auto / 7; }
 .gallery-frame:nth-child(3) {
-  --print-angle: 2.4deg;
-  grid-area: 2 / 7 / auto / 12;
+  grid-area: 2 / 8 / auto / -1;
   margin-top: clamp(2rem, 7vw, 7.5rem);
 }
 .gallery-frame:nth-child(4) {
-  --print-angle: -.9deg;
-  grid-area: 3 / 4 / auto / 10;
-  margin-top: clamp(-7rem, -6vw, -2rem);
+  grid-area: 3 / 3 / auto / 10;
 }
 .gallery-frame:nth-child(3) .gallery-image { aspect-ratio: 1.22; }
 .gallery-frame:nth-child(4) .gallery-image { aspect-ratio: 1.68; }
@@ -107,10 +95,6 @@
 .gallery-frame button:active .gallery-expand { background: var(--burgundy); color: var(--cream); }
 .gallery-frame:nth-child(2) .gallery-expand { inset-inline: var(--space-2) auto; }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  [data-motion="full"] .gallery-frame {
-    transition: rotate var(--motion-scene) var(--ease);
-  }
-  [data-motion="full"] .gallery-frame:not(:first-child):hover { z-index: 2; rotate: 0deg; }
   [data-motion="full"] .gallery-frame img { transition: transform var(--motion-scene) var(--ease); }
   [data-motion="full"] .gallery-frame button:is(:hover, :focus-visible) img { transform: scale(1.045); }
 }
@@ -185,7 +169,7 @@
   font: 550 var(--type-small)/1.25 var(--sans);
 }
 .lightbox :is(.lightbox-zoom, .lightbox-controls button) { border-color: #b79a6599; }
-.lightbox .icon-button:disabled { opacity: .45; cursor: default; }
+.lightbox .icon-button:is(:disabled, [aria-disabled="true"]) { opacity: .45; cursor: default; }
 @supports (overlay: auto) and (transition-behavior: allow-discrete) {
   .modal.lightbox {
     opacity: 0;
@@ -206,7 +190,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-3) var(--space-2);
   }
-  .gallery-frame:not(:first-child) { margin: 0; rotate: 0deg; box-shadow: none; }
+  .gallery-frame:not(:first-child) { margin: 0; }
   .gallery-frame:first-child .gallery-image { aspect-ratio: 1.48; }
   .gallery-frame:nth-child(2), .gallery-frame:nth-child(3) { grid-area: auto; }
   .gallery-frame:nth-child(2):last-child { grid-column: 1 / -1; }

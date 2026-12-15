@@ -1,11 +1,24 @@
-export const cafeAddress = ['2214 S 1st St', 'Austin, TX 78704', 'United States'] as const
+export const cafeLocation = {
+  streetAddress: '2214 S 1st St',
+  addressLocality: 'Austin',
+  addressRegion: 'TX',
+  postalCode: '78704',
+  addressCountry: 'US',
+} as const
+
+export const cafeAddress = [
+  cafeLocation.streetAddress,
+  `${cafeLocation.addressLocality}, ${cafeLocation.addressRegion} ${cafeLocation.postalCode}`,
+  'United States',
+] as const
+const address = cafeAddress.join(', ')
 
 export const cafe = {
   name: 'Alice Poulain Cafe',
-  address: cafeAddress.join(', '),
+  address,
   priceRange: '$10–20',
   instagram: 'https://www.instagram.com/alicepoulaincafe',
-  directions: 'https://www.google.com/maps/dir/?api=1&destination=66VR%2BFJ%20Austin%2C%20Texas',
+  directions: 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(address),
   hoursSource: 'https://toast.app/r/alice-poulain-cafe-2214-south-1st-street/order',
 }
 

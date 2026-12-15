@@ -20,16 +20,16 @@
   font-display: swap;
 }
 :root {
-  --ivory: #f5f0e6;
-  --cream: #fff9ef;
-  --espresso: #2b1d17;
-  --burgundy: #702d3d;
+  --ivory: #f6f0e5;
+  --cream: #fffbf3;
+  --espresso: #281c17;
+  --burgundy: #681f34;
   --olive: #777d58;
   --antique-gold: #b79a65;
   --terracotta: #b86f52;
   --warm-paper: #ede2d1;
   --muted: #65534b;
-  --rule: #b9a791;
+  --rule: #b9a58f;
   --control-rule: #857467;
   --light-ink: #f1dfca;
   --focus-light: #f4daab;

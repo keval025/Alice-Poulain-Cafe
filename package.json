@@ -1,13 +1,17 @@
 {
   "name": "alice-poulain-cafe",
   "version": "1.0.0",
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "test": "node --test tests/business-hours.test.mjs && node tests/site.mjs",
     "dev": "vite --configLoader native",
     "build": "tsc --noEmit && vite build --configLoader native",
-    "lint": "eslint .",
+    "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",
-    "preview": "vite preview --configLoader native"
+    "preview": "vite preview --configLoader native",
+    "test:production": "node tests/production.mjs"
   },
   "type": "module",
   "private": true,

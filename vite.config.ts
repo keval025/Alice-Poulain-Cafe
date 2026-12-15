@@ -1,7 +1,7 @@
 import { createServer, defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import { isPublicKey, legacyKeyRole, projectOrigin } from './src/publicConfig.ts'
-import { cafe, cafeAddress } from './src/content.ts'
+import { cafe, cafeLocation } from './src/content.ts'
 import { heroLandscape, heroPortraitAvif } from './src/heroImage.ts'
 
 export default defineConfig(({ mode, command, isPreview }) => {
@@ -67,11 +67,7 @@ export default defineConfig(({ mode, command, isPreview }) => {
             name: cafe.name,
             address: {
               '@type': 'PostalAddress',
-              streetAddress: cafeAddress[0],
-              addressLocality: 'Austin',
-              addressRegion: 'TX',
-              postalCode: '78704',
-              addressCountry: 'US',
+              ...cafeLocation,
             },
             priceRange: cafe.priceRange,
             sameAs: [cafe.instagram],
@@ -82,8 +78,8 @@ export default defineConfig(({ mode, command, isPreview }) => {
             attrs: { [key.startsWith('og:') ? 'property' : 'name']: key, content },
             injectTo: 'head' as const,
           })
-          const alt = 'Illustrated café counter with a brass espresso machine and pastries'
-          const image = homepage ? new URL('images/social-preview.jpg', homepage).href : '/images/social-preview.jpg'
+          const alt = 'A flaky croissant and a dark coffee cup on a café table'
+          const image = homepage ? new URL('images/editorial-social.jpg', homepage).href : '/images/editorial-social.jpg'
           return {
             html,
             tags: [

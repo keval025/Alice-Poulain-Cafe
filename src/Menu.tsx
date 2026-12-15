@@ -111,8 +111,8 @@ export function MenuSection({ menu }: { menu: MenuSource }) {
             {menu.status === 'error' && <button type="button" className="text-button"
               onClick={() => { menuSection.current?.focus({ preventScroll: true }); menu.retry() }}>Try again</button>}
             <div className="menu-external">
-              <p>Browse the café’s current offerings and prices.</p>
-              <Action href={cafe.hoursSource} external>View the current menu on Toast</Action>
+              <p>Browse current dishes and prices.</p>
+              <Action href={cafe.hoursSource} external>View menu on Toast</Action>
             </div>
           </div>}
           {(menu.status === 'ready' || demo) && <>

@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { ArrowDownRight, ArrowUp, ArrowUpRight, Instagram, Menu } from 'lucide-react'
-import { cafe, cafeAddress, links, photos } from './content'
+import { cafe, cafeAddress, links } from './content'
 import { useGallery, useMenu } from './data'
 import { Action, Eyebrow, Monogram, Modal, RevealLines, Wordmark } from './ui'
 import { MenuSection, Favorites } from './Menu'
@@ -10,7 +10,6 @@ import { useEditorialReveals, useMotionMode, usePageMotion, type MotionMode } fr
 import { Experience } from './Experience'
 import { Postcard } from './Postcard'
 import { OpeningHours } from './OpeningHours'
-import { bundledImageSources } from './GalleryImage'
 
 function Header({ main, mode, navigation }: {
   main: RefObject<HTMLElement | null>; mode: MotionMode; navigation: ReadonlyArray<typeof links[number]>
@@ -55,19 +54,19 @@ function Header({ main, mode, navigation }: {
 }
 
 function Story() {
-  const photo = photos.sharedCoffee
   return <section className="story section-space" id="story" tabIndex={-1} aria-labelledby="story-title">
     <div className="wrap editorial-grid story-spread">
       <div className="story-copy">
         <Eyebrow>Our story</Eyebrow>
-        <h2 id="story-title"><RevealLines first="A slower morning" second={<em>on South First.</em>} /></h2>
-        <p className="story-intro">A coffee, a pastry, and time to catch up. That’s the invitation at Alice Poulain Cafe on South First.</p>
+        <h2 id="story-title"><RevealLines first="Stay for the" second={<em>conversation.</em>} /></h2>
+        <p className="story-intro">A pastry to share. A second coffee. A conversation that goes longer than you planned.</p>
         <Action href="#cafe-moments" variant="text" downward>Explore the café</Action>
       </div>
       <figure className="story-lead">
-        <img src={photo.src} srcSet={bundledImageSources(photo.src)} sizes="(max-width: 630px) 90vw, (max-width: 1510px) 48vw, 760px"
-          alt={photo.alt} loading="lazy" decoding="async" width="760" height="504" />
-        <figcaption>Illustrative café scene</figcaption>
+        <img src="/images/editorial-story-900.webp" srcSet="/images/editorial-story-400.webp 400w, /images/editorial-story-900.webp 900w"
+          sizes="(max-width: 630px) 90vw, 52vw" width="900" height="596"
+          alt="A fruit-topped pastry and cutlery on a marble café table" loading="lazy" decoding="async" />
+        <figcaption><span>Editorial photograph</span><span>Lx1</span></figcaption>
       </figure>
     </div>
   </section>
@@ -79,7 +78,7 @@ function Visit() {
       <div className="visit-details">
         <div className="visit-heading">
           <Eyebrow>Visit us · Austin, Texas</Eyebrow>
-          <h2 id="visit-title"><RevealLines first="Find us on" second={<em>South First.</em>} /></h2>
+          <h2 id="visit-title">Come on <em>in.</em></h2>
         </div>
         <div className="visit-information">
           <div className="visit-copy">
@@ -100,7 +99,7 @@ function Footer({ navigation }: { navigation: ReadonlyArray<typeof links[number]
   return <footer className="footer paper">
     <div className="wrap">
       <div className="footer-top">
-        <address>2214 S 1st St<br />Austin, TX 78704</address>
+        <address>{cafeAddress[0]}<br />{cafeAddress[1]}</address>
         <nav className="footer-links" aria-label="Footer navigation">{navigation.map(([name, id]) => <a key={id} href={'#' + id}>{name}</a>)}</nav>
         <div className="footer-social"><a href={cafe.directions} target="_blank" rel="noreferrer">Get Directions <ArrowUpRight size={14} /></a><a href={cafe.instagram} target="_blank" rel="noreferrer">Instagram <ArrowUpRight size={14} /></a></div>
       </div>

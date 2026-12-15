@@ -55,7 +55,9 @@ export function Lightbox({ items, index, open, change, close }: {
       if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.35) move(dx > 0 ? -1 : 1)
     }} onTouchCancel={() => { touch.current = null }}>
       <button type="button" className="icon-button lightbox-zoom" aria-label="Zoom photograph" aria-pressed={zoomed}
-        disabled={unavailable === current.src} onClick={() => setZoomed(!zoomed)}>
+        aria-disabled={unavailable === current.src} onClick={() => {
+          if (unavailable !== current.src) setZoomed(!zoomed)
+        }}>
         {zoomed ? <ZoomOut aria-hidden="true" /> : <ZoomIn aria-hidden="true" />}
       </button>
       <div ref={stage} className="lightbox-stage" tabIndex={zoomed ? 0 : undefined}

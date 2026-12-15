@@ -29,6 +29,21 @@ export function formatHours(hours: Hours | null) {
   return hours ? format(hours[0]) + '–' + format(hours[1]) : 'Closed'
 }
 
+export function formatWeek(week: Record<Weekday, Hours | null>) {
+  const days = [
+    ['Mon', 'Monday'], ['Tue', 'Tuesday'], ['Wed', 'Wednesday'], ['Thu', 'Thursday'],
+    ['Fri', 'Friday'], ['Sat', 'Saturday'], ['Sun', 'Sunday'],
+  ] as const
+  const groups: { first: string; last: string; hours: string }[] = []
+  for (const [key, day] of days) {
+    const hours = formatHours(week[key])
+    const previous = groups.at(-1)
+    if (previous?.hours === hours) previous.last = day
+    else groups.push({ first: day, last: day, hours })
+  }
+  return groups.map(({ first, last, hours }) => ({ days: first === last ? first : first + '–' + last, hours }))
+}
+
 // Encode Chicago wall-clock fields as a UTC value for civil-date arithmetic.
 function wallTime(instant: number) {
   const parts = localTime.formatToParts(instant)

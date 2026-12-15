@@ -80,7 +80,7 @@ export function Postcard() {
             </div>
             <div className="postcard-imprint">
               <div className="brand postcard-wordmark"><WordmarkLockup /></div>
-              <p>Lady Bird Lake <span>·</span> Austin, Texas</p>
+              <p>Lady Bird Lake <span>·</span> Illustration</p>
             </div>
           </div>
           <div className="postcard-face postcard-back" id={back} inert={!flipped} aria-hidden={!flipped}>

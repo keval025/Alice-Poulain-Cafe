@@ -25,9 +25,9 @@ try {
   await page.evaluate(() => document.fonts.ready)
   assert(await page.evaluate(() => [...document.fonts].every((font) => font.status === 'loaded')), 'Self-hosted fonts loaded')
   const hero = page.locator('#home')
-  await page.getByRole('heading', { name: 'A Little Taste of Somewhere Lovely.' }).waitFor()
+  await page.getByRole('heading', { name: 'South First, slowly.' }).waitFor()
   assert.equal(await hero.evaluate((element) => element.getAnimations({ subtree: true }).length), 0, 'Reduced motion skips the hero entrance')
-  await checkHeroImage(page, '/images/hero-landscape-1152.webp')
+  await checkHeroImage(page, '/images/editorial-hero-1152.webp')
   const heroBounds = await hero.boundingBox()
   assert(Math.abs(heroBounds.y + heroBounds.height - 900) < 2, 'Masthead and hero fill the desktop viewport')
   for (const width of [320, 375, 390, 630, 631, 768, 920, 1024, 1440, 1920]) {
@@ -146,7 +146,7 @@ try {
   await mobile.goto(origin)
   await mobile.locator('h1').waitFor()
   await mobile.evaluate(() => document.fonts.ready)
-  await checkHeroImage(mobile, '/images/hero-portrait-480.avif')
+  await checkHeroImage(mobile, '/images/editorial-hero-480.avif')
   const mobileMenuLink = mobile.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Menu', exact: true })
   assert((await mobileMenuLink.boundingBox()).width >= 44)
   await mobileMenuLink.focus()
@@ -367,11 +367,11 @@ async function checkPostcard(page) {
 }
 
 async function checkScrollEssay(page) {
-  const essay = page.getByRole('region', { name: 'From the First Sip to the Last Crumb.' })
+  const essay = page.getByRole('region', { name: 'A morning at the café.' })
   const chapters = essay.locator('.essay-chapter')
   const stage = essay.locator('.essay-stage')
   assert.deepEqual(await essay.getByRole('heading', { level: 3 }).allTextContents(),
-    ['The Beginning', 'The First Pour', 'Something Sweet', 'A Moment to Yourself'])
+    ['Window light', 'The first pour', 'Pastry crumbs', 'One more sip'])
   assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior), 'smooth')
   await essay.evaluate(element => element.scrollIntoView({ behavior: 'instant' }))
   await page.locator('[data-essay-motion]').waitFor()
@@ -401,6 +401,11 @@ async function checkScrollEssay(page) {
   assert(tones.has(previous), 'Scrolling back restores the earlier chapter')
   assert(await chapters.nth(1).locator('img').evaluate(element => getComputedStyle(element).transform !== 'none'))
   assert.equal(await essay.locator('.essay-progress-chapter[data-current]').count(), 1)
+  const chapterNav = essay.getByRole('navigation', { name: 'Photo essay chapters' })
+  const sweet = chapterNav.getByRole('button', { name: 'Pastry crumbs' })
+  await sweet.press('Enter')
+  await page.waitForFunction(() => document.querySelectorAll('.essay-progress-chapter')[2]?.getAttribute('aria-current') === 'step')
+  assert(await sweet.evaluate(button => document.activeElement === button), 'Choosing a chapter keeps focus on its control')
 
   await page.setViewportSize({ width: 768, height: 900 })
   await page.locator('[data-essay-motion]').waitFor({ state: 'detached' })
@@ -457,7 +462,7 @@ async function checkHeroImage(page, expectedPath) {
   const image = await page.locator('.hero-media img').evaluate(async (element) => {
     await element.decode()
     const requests = performance.getEntriesByType('resource')
-      .filter((entry) => /\/images\/hero(?:-[\w-]+)?\.(?:webp|avif)$/.test(entry.name))
+      .filter((entry) => /\/images\/editorial-hero-\d+\.(?:webp|avif)$/.test(entry.name))
       .map((entry) => ({ path: new URL(entry.name).pathname, initiator: entry.initiatorType }))
     return { path: new URL(element.currentSrc).pathname, requests }
   })
@@ -607,7 +612,7 @@ async function checkSupabase() {
     assert.equal(await page.locator('.coffee-mood').count(), 0)
     allowMenuResponse()
     await page.getByText('The café menu is temporarily unavailable.').waitFor()
-    await page.getByRole('link', { name: 'View the current menu on Toast' }).waitFor()
+    await page.getByRole('link', { name: 'View menu on Toast' }).waitFor()
     assert.equal(await page.locator('.coffee-mood').count(), 0)
     await page.getByText('Photographs will appear here soon.').waitFor()
     await page.getByRole('button', { name: 'Try again' }).click()
@@ -711,7 +716,12 @@ async function checkSupabase() {
     await empty.getByRole('button', { name: 'Enlarge At the counter' }).tap()
     const remoteLightbox = empty.getByRole('dialog', { name: 'gallery lightbox' })
     await remoteLightbox.getByRole('img', { name: 'Photograph unavailable: A café counter' }).waitFor()
-    assert(await remoteLightbox.getByRole('button', { name: 'Zoom photograph' }).isDisabled())
+    const unavailableZoom = remoteLightbox.getByRole('button', { name: 'Zoom photograph' })
+    assert(await unavailableZoom.isDisabled())
+    await unavailableZoom.focus()
+    await empty.keyboard.press('Enter')
+    assert.equal(await unavailableZoom.getAttribute('aria-pressed'), 'false')
+    assert(await unavailableZoom.evaluate(element => document.activeElement === element))
     await remoteLightbox.getByRole('button', { name: 'Next photograph' }).tap()
     await remoteLightbox.getByRole('img', { name: 'Sunlight on a café table' }).evaluate(image => image.decode())
     await remoteLightbox.getByText('2 / 2').waitFor()

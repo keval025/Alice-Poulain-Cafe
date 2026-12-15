@@ -8,32 +8,32 @@ import './experience.css'
 
 const chapters = [
   {
-    title: 'The Beginning',
-    copy: 'Find a seat by the window. Take a breath and let the morning in.',
+    title: 'Window light',
+    copy: 'A quiet table where the morning light comes in.',
     photo: photos.room,
     width: 716,
     height: 535,
     tone: '#302d23',
   },
   {
-    title: 'The First Pour',
-    copy: 'The scent of espresso drifts over. For a second, all there is is the warmth of the cup.',
+    title: 'The first pour',
+    copy: 'The hiss of steam. The first cup on the table.',
     photo: photos.espresso,
     width: 760,
     height: 504,
     tone: '#33201b',
   },
   {
-    title: 'Something Sweet',
-    copy: 'A dusting of sugar, a buttery bite, and a few crumbs left on the plate.',
+    title: 'Pastry crumbs',
+    copy: 'A dusting of sugar and one last bite to share.',
     photo: photos.powderedPastries,
     width: 760,
     height: 504,
     tone: '#3d252b',
   },
   {
-    title: 'A Moment to Yourself',
-    copy: 'There’s time for one last sip before you step back outside.',
+    title: 'One more sip',
+    copy: 'The cup cools while the conversation goes on.',
     photo: photos.cup,
     width: 716,
     height: 535,
@@ -49,7 +49,7 @@ export function Experience({ mode, hasGallery }: { mode: MotionMode; hasGallery:
     <header className="wrap experience-copy">
       <div>
         <Eyebrow>The café experience</Eyebrow>
-        <h2 id="experience-title">From the First Sip <em>to the Last Crumb.</em></h2>
+        <h2 id="experience-title">A morning <em>at the café.</em></h2>
       </div>
       <div className="experience-aside">
         <p>Illustrative photography</p>
@@ -74,12 +74,14 @@ export function Experience({ mode, hasGallery }: { mode: MotionMode; hasGallery:
             </div>
           </li>)}
         </ol>
-        <div className="essay-progress" aria-hidden="true">
-          {chapters.map(({ title }, index) => <div className="essay-progress-chapter" key={title}>
-            <span className="essay-progress-line"><span /></span>
-            <span className="essay-progress-label">{String(index + 1).padStart(2, '0')} <span>{title}</span></span>
-          </div>)}
-        </div>
+        <nav className="essay-progress" aria-label="Photo essay chapters">
+          {chapters.map(({ title }, index) => <button className="essay-progress-chapter" type="button" key={title}>
+            <span className="essay-progress-line" aria-hidden="true"><span /></span>
+            <span className="essay-progress-label">
+              <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span> <span>{title}</span>
+            </span>
+          </button>)}
+        </nav>
       </div>
     </div>
   </section>

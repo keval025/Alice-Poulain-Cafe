@@ -4,7 +4,7 @@ An editorial café website built with React, TypeScript, and Vite. The applicati
 
 ## Development
 
-Use Node.js 24 or later. In Windows PowerShell, use `npm.cmd` in place of `npm` if script execution is disabled.
+Use Node.js 24.x and npm. In Windows PowerShell, use `npm.cmd` in place of `npm` if script execution is disabled.
 
 | Command | Purpose |
 | --- | --- |
@@ -16,9 +16,10 @@ Use Node.js 24 or later. In Windows PowerShell, use `npm.cmd` in place of `npm` 
 | `npm run preview` | Preview the production build |
 | `npx playwright install chromium` | Install the browser for local tests |
 | `npm test` | Run opening-hours, viewport, interaction, and accessibility checks and save screenshots under `test-results/` |
+| `npm run test:production` | Verify the current `dist/` build in Chromium after running `npm run build` |
 | `node --test tests/business-hours.test.mjs` | Run only the opening-hours checks |
 
-The mobile browser checks cover touch layouts at 320, 375, 390, 414, 768, and 1024 pixels, plus three short landscape viewports. Review captures for the hero, navigation, menu details, and lightbox are saved in `test-results/mobile-review/`.
+The mobile browser checks cover touch layouts at 320, 375, 390, 414, 768, and 1024 pixels, plus three short landscape viewports. Review captures for the hero, navigation, menu details, and lightbox are saved in `test-results/mobile-review/`. Both browser scripts use the Playwright Chromium installation by default. Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to a local Chromium or Edge executable to use that browser instead.
 
 ## Source and assets
 
@@ -30,7 +31,8 @@ The mobile browser checks cover touch layouts at 320, 375, 390, 414, 768, and 10
 - `src/ui.tsx` contains shared controls and the accessible native dialog. `src/styles.css` contains the design tokens and responsive layout.
 - `src/motion.ts` and `src/motion.css` provide shared reveal, navigation, and pointer behavior. `src/scrollEssay.ts` contains the browser-native desktop photo essay timeline, loaded near the section.
 - `src/content.ts` contains business details, development samples, and image references. `src/businessHours.ts` contains the regular schedule and Chicago-time status calculation.
-- `public/images/` contains the editorial illustrations and generated photography. When replacing the hero artwork, update the AVIF and WebP variants in `src/heroImage.ts` and the 1200 × 630 JPEG at `public/images/social-preview.jpg`. The postcard uses `austin-postcard.webp` and a smaller WebP variant. Update image descriptions alongside any artwork changes.
+- `public/images/editorial-*` contains the current hero and story photographs and their responsive variants, plus the 1200 × 630 social JPEG. When replacing the hero, update `src/heroImage.ts` and the social image reference in `vite.config.ts`. The café essay still uses labeled illustrations, and the postcard uses `austin-postcard.webp` and a smaller WebP variant.
+- The hero photograph is by Inc inductgroup and the story photograph is by Lx1. Both are editorial images sourced under the Unsplash License. [Hero photograph](https://unsplash.com/photos/a-croissant-and-a-cup-of-coffee-on-a-table-RxMActpuDzE) · [Story photograph](https://unsplash.com/photos/pastry-with-fruit-and-a-fork-on-a-marble-table-msIyM3yxcHk) · [Unsplash License](https://unsplash.com/license)
 - `public/images/gallery/` contains 360-pixel WebP variants of the bundled gallery and Instagram assets. Update these alongside their originals and update the intrinsic dimensions in `src/GalleryImage.tsx` when replacing the bundled photos. A configured gallery uses the supplied image files.
 - Cormorant Garamond, DM Sans, and La Belle Aurore are self-hosted as WOFF2 under their SIL Open Font Licenses in `public/fonts/`. The Cormorant and DM Sans files cover Latin and Latin Extended text. Other scripts use the system font fallback. The postcard uses [La Belle Aurore](https://fonts.google.com/specimen/La+Belle+Aurore) for its handwritten lettering.
 
@@ -65,3 +67,5 @@ Coffee Mood uses the same published menu response. It matches complete category 
 The production build pre-renders the homepage to HTML using `src/prerender.tsx`. The entry point hydrates that HTML to enable interactive features. Serve the contents of `dist/` at the site root.
 
 Set `SITE_URL` to the production origin before building. This adds the canonical URL, absolute social image URLs, `sitemap.xml`, and the sitemap entry in `robots.txt`.
+
+[Deployment and release checks](DEPLOYMENT.md) cover Vercel, configuration, approved asset replacement, and business content updates. [Project status](PROJECT_STATUS.md) records the current verification results and remaining limitations.

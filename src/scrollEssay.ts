@@ -2,8 +2,9 @@
   const runway = section.querySelector<HTMLElement>('.essay-runway')
   const stage = section.querySelector<HTMLElement>('.essay-stage')
   const chapters = [...section.querySelectorAll<HTMLElement>('.essay-chapter')]
-  const indicators = [...section.querySelectorAll<HTMLElement>('.essay-progress-chapter')]
-  if (!runway || !stage || chapters.length < 2 || chapters.length !== indicators.length ||
+  const controls = section.querySelector<HTMLElement>('.essay-progress')
+  const indicators = [...section.querySelectorAll<HTMLButtonElement>('.essay-progress-chapter')]
+  if (!runway || !stage || !controls || chapters.length < 2 || chapters.length !== indicators.length ||
     typeof Element.prototype.animate !== 'function') return
 
   const animations: Animation[] = []
@@ -28,7 +29,7 @@
   }
 
   section.dataset.essayMotion = ''
-  indicators[0].dataset.current = ''
+  setCurrent(0, true)
   chapters.forEach((chapter, index) => {
     const first = index === 0
     const last = index === duration - 1
@@ -68,17 +69,36 @@
   sweep.push({ backgroundColor: chapters.at(-1)?.dataset.tone, offset: 1 })
   track(stage, sweep, 0, duration)
 
+  function setCurrent(index: number, current: boolean) {
+    const indicator = indicators[index]
+    indicator.toggleAttribute('data-current', current)
+    if (current) indicator.setAttribute('aria-current', 'step')
+    else indicator.removeAttribute('aria-current')
+  }
+
+  function measureRunway(position: number) {
+    const top = Number.parseFloat(getComputedStyle(stage!).top) || 0
+    start = runway!.getBoundingClientRect().top + position - top
+    distance = Math.max(1, runway!.offsetHeight - stage!.offsetHeight)
+    measure = false
+  }
+
+  function jumpToChapter(event: MouseEvent) {
+    if (!(event.target instanceof Element)) return
+    const button = event.target.closest<HTMLButtonElement>('.essay-progress-chapter')
+    const index = button ? indicators.indexOf(button) : -1
+    if (index < 0) return
+    measureRunway(window.scrollY)
+    // Land on a fully visible frame after the chapter's entrance.
+    window.scrollTo({ top: start + distance * (index + .48) / duration, behavior: 'smooth' })
+  }
+
   function schedule() {
     if (frame) return
     frame = requestAnimationFrame(() => {
       frame = 0
       const position = window.scrollY
-      if (measure) {
-        const top = Number.parseFloat(getComputedStyle(stage!).top) || 0
-        start = runway!.getBoundingClientRect().top + position - top
-        distance = Math.max(1, runway!.offsetHeight - stage!.offsetHeight)
-        measure = false
-      }
+      if (measure) measureRunway(position)
       const time = Math.min(duration, Math.max(0, (position - start) / distance * duration))
       if (time === previous) return
       previous = time
@@ -86,8 +106,8 @@
 
       const current = Math.min(Math.floor(time), duration - 1)
       if (current === active) return
-      delete indicators[active].dataset.current
-      indicators[current].dataset.current = ''
+      setCurrent(active, false)
+      setCurrent(current, true)
       active = current
     })
   }
@@ -109,17 +129,19 @@
     }
   })
   nearby.observe(runway)
+  controls.addEventListener('click', jumpToChapter)
   window.addEventListener('resize', invalidate)
   schedule()
 
   return () => {
     nearby.disconnect()
     layout?.disconnect()
+    controls.removeEventListener('click', jumpToChapter)
     window.removeEventListener('scroll', schedule)
     window.removeEventListener('resize', invalidate)
     cancelAnimationFrame(frame)
     for (const animation of animations) animation.cancel()
-    delete indicators[active].dataset.current
+    setCurrent(active, false)
     delete section.dataset.essayMotion
   }
 }

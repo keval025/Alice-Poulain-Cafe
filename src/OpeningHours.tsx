@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import { cafe } from './content'
-import { formatHours, isOpenAt, regularHours, timeZone } from './businessHours'
+import { formatWeek, isOpenAt, regularHours, timeZone } from './businessHours'
+
+const schedule = formatWeek(regularHours)
 
 export function OpeningHours() {
   const [open, setOpen] = useState<boolean>()
@@ -30,9 +32,7 @@ export function OpeningHours() {
     <h3>Opening hours</h3>
     <p role="status" className="hours-status">{open === undefined ? 'Regular hours' : open ? 'Open Now' : 'Closed'}</p>
     <dl>
-      <div><dt>Monday</dt><dd>{formatHours(regularHours.Mon)}</dd></div>
-      <div><dt>Tuesday–Friday</dt><dd>{formatHours(regularHours.Tue)}</dd></div>
-      <div><dt>Saturday–Sunday</dt><dd>{formatHours(regularHours.Sat)}</dd></div>
+      {schedule.map(({ days, hours }) => <div key={days}><dt>{days}</dt><dd>{hours}</dd></div>)}
     </dl>
     <small>Status follows regular hours in Austin. Holiday hours may vary.</small>
     <a className="text-link" href={cafe.hoursSource} target="_blank" rel="noreferrer">Published hours <ArrowUpRight size={14} /></a>

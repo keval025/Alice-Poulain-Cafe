@@ -28,7 +28,6 @@
   background-color: var(--postcard-paper);
   background-image: linear-gradient(var(--postcard-grain-veil), var(--postcard-grain-veil)), url('/images/grain.webp');
   border: 1px solid var(--postcard-rule);
-  box-shadow: 0 1.15rem 2.2rem #39281826, inset 0 0 1.8rem #b98a4730;
   backface-visibility: hidden;
 }
 .postcard-front {
