@@ -1,5 +1,5 @@
 import { ArrowDown } from 'lucide-react'
-import { MagneticAction } from './ui'
+import { Action } from './ui'
 import { heroLandscape, heroPortrait, heroPortraitAvif } from './heroImage'
 
 export function Hero() {
@@ -10,10 +10,10 @@ export function Hero() {
         <span className="hero-line motion-line"><span>A Little Taste</span></span>{' '}
         <span className="hero-line motion-line"><em>of Somewhere Lovely.</em></span>
       </h1>
-      <p className="hero-intro">Coffee, conversation, and slow moments in the heart of Austin.</p>
+      <p className="hero-intro">Coffee, pastries, and a place to stay awhile.</p>
       <div className="hero-actions">
-        <MagneticAction href="#menu" downward>Explore Our Menu</MagneticAction>
-        <MagneticAction href="#visit" variant="outline">Visit Us</MagneticAction>
+        <Action href="#menu" downward>Explore Our Menu</Action>
+        <Action href="#visit" variant="outline">Visit Us</Action>
       </div>
     </div>
     <figure className="hero-figure">
@@ -30,7 +30,6 @@ export function Hero() {
     </figure>
     <div className="wrap hero-utility">
       <a className="hero-scroll" href="#story"><span><ArrowDown size={17} aria-hidden="true" /></span> Discover Our Story</a>
-      <span className="hero-note" aria-hidden="true">Bonjour, y’all.</span>
     </div>
   </section>
 }

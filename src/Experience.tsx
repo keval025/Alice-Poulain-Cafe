@@ -41,7 +41,7 @@ const chapters = [
   },
 ]
 
-export function Experience({ mode }: { mode: MotionMode }) {
+export function Experience({ mode, hasGallery }: { mode: MotionMode; hasGallery: boolean }) {
   const section = useRef<HTMLElement>(null)
   useScrollEssay(section, mode)
 
@@ -53,7 +53,9 @@ export function Experience({ mode }: { mode: MotionMode }) {
       </div>
       <div className="experience-aside">
         <p>Illustrative photography</p>
-        <a className="text-link" href="#gallery">Skip to gallery <ArrowDownRight size={16} aria-hidden="true" /></a>
+        <a className="text-link" href={hasGallery ? '#gallery' : '#visit'}>
+          {hasGallery ? 'Skip to gallery' : 'Skip to visit'} <ArrowDownRight size={16} aria-hidden="true" />
+        </a>
       </div>
     </header>
     <div className="essay-runway">

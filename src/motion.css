@@ -8,7 +8,6 @@
 }
 .motion-line > * { display: block; }
 
-.motion-magnet { display: inline-grid; max-width: 100%; }
 .action {
   transition: background-color var(--motion-fast), color var(--motion-fast), border-color var(--motion-fast),
     translate var(--motion-ui) var(--ease), scale var(--motion-fast) var(--ease);
@@ -18,18 +17,14 @@
 .action:is(:hover, :focus-visible) .action-arrow { translate: 2px -2px; }
 .action:is(:hover, :focus-visible) .arrow-down { translate: 2px 2px; }
 @media (prefers-reduced-motion: no-preference) {
-  :where(.nav-cta, .icon-button, .categories button, .map-button, .gallery-grid button) {
+  :where(.nav-cta, .icon-button, .categories button, .gallery-grid button) {
     transition: scale var(--motion-fast) var(--ease);
   }
-  :where(.nav-cta, .icon-button, .categories button, .map-button, .gallery-grid button):active { scale: .98; }
-  :is(.row-price, .nav-cta, .map-button) svg { transition: translate var(--motion-ui) var(--ease); }
-  :is(.nav-cta, .map-button):is(:hover, :focus-visible) svg,
+  :where(.nav-cta, .icon-button, .categories button, .gallery-grid button):active { scale: .98; }
+  :is(.row-price, .nav-cta) svg { transition: translate var(--motion-ui) var(--ease); }
+  .nav-cta:is(:hover, :focus-visible) svg,
   .menu-row:is(:hover, :focus-visible) .row-price svg { translate: 2px -2px; }
 }
-@media (min-width: 821px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  [data-motion="full"] .motion-magnet .action:not(:focus-visible) { translate: var(--pointer-x, 0px) var(--pointer-y, 0px); }
-}
-
 .header {
   transition: background-color var(--motion-ui) var(--ease), color var(--motion-ui) var(--ease), border-color var(--motion-ui);
 }
@@ -55,21 +50,13 @@
   .modal.mobile-menu { animation: none; }
   .mobile-menu {
     opacity: 0;
-    translate: 0 .8rem;
+    translate: 0 .45rem;
     transition: opacity var(--motion-ui) var(--ease), translate var(--motion-ui) var(--ease),
       display var(--motion-ui) allow-discrete, overlay var(--motion-ui) allow-discrete;
   }
   .mobile-menu[open] { opacity: 1; translate: 0 0; }
-  .mobile-menu nav a { opacity: 0; translate: 0 .55rem; }
-  .mobile-menu[open] nav a {
-    opacity: 1;
-    translate: 0 0;
-    transition-property: opacity, translate;
-    transition-duration: var(--motion-ui);
-    transition-timing-function: var(--ease);
-  }
   @starting-style {
-    .mobile-menu[open], .mobile-menu[open] nav a { opacity: 0; translate: 0 .8rem; }
+    .mobile-menu[open] { opacity: 0; translate: 0 .45rem; }
   }
 }
 
@@ -91,13 +78,8 @@
   [data-motion="full"] .gallery-grid button[data-pointer-active] .gallery-pointer { opacity: .9; }
 }
 
-:root[data-motion="lite"] .hero-frame::after,
 :root[data-motion="lite"] .hero-media img,
-:root[data-motion="lite"] .hero-scroll svg,
-:root[data-motion="lite"] .marquee-track { animation: none; }
-:root[data-motion="lite"] .hero-frame::after { content: none; }
-:root[data-motion="lite"] .hero-line > * { animation-name: none; }
-:root[data-motion="lite"] .marquee-toggle { display: none; }
+:root[data-motion="lite"] .hero-line > * { animation: none; }
 :root[data-motion="lite"] .favorite:is(:hover, :focus-visible) img { transform: none; }
 
 @media (prefers-reduced-motion: reduce) {

@@ -16,6 +16,21 @@
 }
 .menu-masthead h2 { margin-block: var(--space-2); text-wrap: initial; }
 .menu-masthead .sample-note { margin-top: var(--space-3); }
+.menu-section[data-link-only] .menu-sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-4) var(--grid-gap);
+  max-width: var(--measure);
+  padding: clamp(1.25rem, 3.2vw, 3rem);
+}
+.menu-section[data-link-only] .menu-masthead { padding: 0; border: 0; }
+.menu-section[data-link-only] .menu-spread,
+.menu-section[data-link-only] .state { padding: 0; }
+.menu-external { display: grid; justify-items: start; gap: var(--space-3); color: var(--muted); }
+@media (max-width: 630px) {
+  .menu-section[data-link-only] .menu-sheet { grid-template-columns: 1fr; }
+}
 .menu-spread {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

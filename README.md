@@ -25,8 +25,8 @@ The mobile browser checks cover touch layouts at 320, 375, 390, 414, 768, and 10
 - `src/App.tsx` renders the homepage sections. `src/Experience.tsx` and `src/experience.css` define the four-chapter café story and its stacked layout.
 - `src/Menu.tsx`, `src/MenuPreview.tsx`, and `src/menu.css` provide the menu filters, desktop photo preview, featured items, and item detail dialog.
 - `src/CoffeeMood.tsx` and `src/coffee-mood.css` provide the optional menu discovery panel.
-- `src/Gallery.tsx` and `src/gallery.css` lay out the gallery and curated Instagram strip. `src/GalleryImage.tsx` handles responsive sources and failed images. `src/Lightbox.tsx` handles full-screen browsing, zoom, and swipe gestures.
-- `src/Postcard.tsx` and `src/postcard.css` provide the illustrated Visit postcard, its two faces, and the address, directions, and sharing controls.
+- `src/Gallery.tsx` and `src/gallery.css` lay out the gallery and Instagram link. `src/GalleryImage.tsx` handles responsive sources and failed images. `src/Lightbox.tsx` handles full-screen browsing, zoom, and swipe gestures.
+- `src/Postcard.tsx` and `src/postcard.css` provide the illustrated Visit postcard, its two faces, and the address copy and sharing controls.
 - `src/ui.tsx` contains shared controls and the accessible native dialog. `src/styles.css` contains the design tokens and responsive layout.
 - `src/motion.ts` and `src/motion.css` provide shared reveal, navigation, and pointer behavior. `src/scrollEssay.ts` contains the browser-native desktop photo essay timeline, loaded near the section.
 - `src/content.ts` contains business details, development samples, and image references. `src/businessHours.ts` contains the regular schedule and Chicago-time status calculation.
@@ -44,7 +44,7 @@ The read-only audit on December 14, 2026 inspected `austin-cafe-demo` (`sfnekyoz
 | --- | --- |
 | Menu categories and items | Links to the café’s published Toast menu. Local menu filters require published rows. |
 | Featured products | The favorites section requires published items explicitly marked as featured. |
-| Gallery images | Shows an unavailable message and links to the café’s Instagram. Bundled editorial artwork is labeled as illustrative. |
+| Gallery images | The gallery appears when a public source is available. The café’s Instagram link remains available without a configured gallery. Bundled editorial artwork is labeled as illustrative. |
 | Café information and opening hours | Shows the published address and regular weekly schedule. The status uses `America/Chicago` and updates at minute boundaries and when the page becomes active. |
 | Announcements and seasonal specials | Sections are omitted until a public data source is verified. |
 

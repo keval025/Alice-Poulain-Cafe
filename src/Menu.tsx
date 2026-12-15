@@ -2,7 +2,7 @@ import { lazy, Suspense, useRef, useState } from 'react'
 import { ArrowUpRight, Coffee, Search, X } from 'lucide-react'
 import { cafe, price, type MenuItem } from './content'
 import { type useMenu } from './data'
-import { Eyebrow, Modal } from './ui'
+import { Action, Eyebrow, Modal } from './ui'
 import { MenuPreview, useDesktopMenuPreview } from './MenuPreview'
 import { bundledImageSources } from './GalleryImage'
 import './menu.css'
@@ -70,7 +70,8 @@ export function MenuSection({ menu }: { menu: MenuSource }) {
     filtered[0]
   const demo = import.meta.env.CAFE_DEV_SAMPLES && menu.status === 'demo'
 
-  return <section className="menu-section section-space paper" id="menu" tabIndex={-1} aria-labelledby="menu-title" ref={menuSection}>
+  return <section className="menu-section section-space paper" data-link-only={menu.status === 'unavailable' ? '' : undefined}
+    id="menu" tabIndex={-1} aria-labelledby="menu-title" ref={menuSection}>
     <div className="wrap menu-sheet">
       <header className="menu-masthead">
         <Eyebrow>Alice Poulain Café</Eyebrow>
@@ -109,7 +110,10 @@ export function MenuSection({ menu }: { menu: MenuSource }) {
           {(menu.status === 'unavailable' || menu.status === 'empty' || menu.status === 'error') && <div className="state">
             {menu.status === 'error' && <button type="button" className="text-button"
               onClick={() => { menuSection.current?.focus({ preventScroll: true }); menu.retry() }}>Try again</button>}
-            <a className="text-link" href={cafe.hoursSource} target="_blank" rel="noreferrer">View the current menu on Toast <ArrowUpRight size={16} aria-hidden="true" /></a>
+            <div className="menu-external">
+              <p>Browse the café’s current offerings and prices.</p>
+              <Action href={cafe.hoursSource} external>View the current menu on Toast</Action>
+            </div>
           </div>}
           {(menu.status === 'ready' || demo) && <>
             <div className="sr-only" role="status">{filtered.length} menu {filtered.length === 1 ? 'item' : 'items'}</div>

@@ -1,6 +1,5 @@
 import { useEffect, useRef, type KeyboardEventHandler, type ReactNode } from 'react'
 import { ArrowDownRight, ArrowUpRight, X } from 'lucide-react'
-import { usePointerMotion } from './motion'
 
 export function Monogram() {
   return <span className="monogram" aria-hidden="true"><span>A</span><span>P</span></span>
@@ -35,11 +34,6 @@ export function Action({ href, children, variant = 'solid', external = false, do
       ? <ArrowDownRight size={16} className="action-arrow arrow-down" aria-hidden="true" />
       : <ArrowUpRight size={16} className="action-arrow" aria-hidden="true" />}
   </a>
-}
-
-export function MagneticAction({ children, ...props }: Parameters<typeof Action>[0]) {
-  const pointer = usePointerMotion<HTMLSpanElement>('magnet')
-  return <span className="motion-magnet" {...pointer}><Action {...props}>{children}</Action></span>
 }
 
 export function Modal({ children, onClose, className = '', id, label, onKeyDown, open = true }: {

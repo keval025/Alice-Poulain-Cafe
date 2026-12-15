@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { Copy, RotateCw, Share2 } from 'lucide-react'
 import { cafe, cafeAddress } from './content'
 import { usePointerMotion } from './motion'
-import { Action, Monogram, WordmarkLockup } from './ui'
+import { Monogram, WordmarkLockup } from './ui'
 import './postcard.css'
 
 function Postage() {
@@ -99,12 +99,11 @@ export function Postcard() {
       </div>
     </div>
     <div className="postcard-controls">
-      <button type="button" className="action action-solid postcard-turn" aria-controls={back} aria-expanded={flipped}
+      <button type="button" className="action action-outline postcard-turn" aria-controls={back} aria-expanded={flipped}
         onClick={() => setFlipped(!flipped)}>
         {flipped ? 'Show postcard front' : 'Read the postcard'} <RotateCw size={16} aria-hidden="true" />
       </button>
       <div className="postcard-actions">
-        <Action href={cafe.directions} external variant="text">Get Directions</Action>
         <button type="button" className="text-button postcard-tool" onClick={() => void copyText(cafeAddress.join('\n'), 'Address')}>
           <Copy size={16} aria-hidden="true" /> Copy Address
         </button>

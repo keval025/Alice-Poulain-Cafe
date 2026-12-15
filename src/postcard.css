@@ -10,7 +10,7 @@
   --postcard-ink: #6e3342;
   --postcard-rule: #b0987f;
   --postcard-hand: 'La Belle Aurore', 'Segoe Print', var(--serif);
-  grid-column: 5 / -1;
+  grid-column: 7 / -1;
   align-self: start;
   min-width: 0;
 }
@@ -18,7 +18,7 @@
 .postcard-tilt, .postcard-card { transform-style: preserve-3d; }
 .postcard-card {
   display: grid;
-  transition: transform 680ms cubic-bezier(.24, .66, .25, 1);
+  transition: transform 520ms cubic-bezier(.24, .66, .25, 1);
 }
 .postcard-card[data-flipped] { transform: rotateY(180deg); }
 .postcard-face {
@@ -46,7 +46,7 @@
   position: absolute;
   inset: 0;
   height: 100%;
-  object-position: 52% 48%;
+  object-position: 58% 49%;
   filter: sepia(.13) saturate(.84);
 }
 .postcard-art::after {
@@ -64,7 +64,7 @@
   max-width: 85%;
   padding-top: .12em;
   color: #fff3dd;
-  font: 400 clamp(2.75rem, 6.2vw, 6.35rem)/.82 var(--postcard-hand);
+  font: 400 clamp(2.65rem, 4.8vw, 5.35rem)/.86 var(--postcard-hand);
   letter-spacing: -.025em;
   text-shadow: 0 2px 13px #20110be0;
 }
@@ -191,7 +191,6 @@
   align-items: center;
   gap: 0 clamp(.55rem, 1.3vw, 1.35rem);
 }
-.postcard-actions .action { min-height: var(--touch); }
 .postcard-tool {
   display: inline-flex;
   align-items: center;
@@ -220,7 +219,7 @@
   [data-motion="full"] .postcard-stage[data-pointer-active] .postcard-tilt { transition-duration: 145ms; }
 }
 @media (max-width: 880px) {
-  .visit .visit-heading, .visit .visit-postcard { grid-column: 1 / -1; }
+  .visit .visit-postcard { grid-column: 1 / -1; }
 }
 @media (max-width: 520px) {
   .postcard-back { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }

@@ -6,7 +6,6 @@ export const cafe = {
   priceRange: '$10–20',
   instagram: 'https://www.instagram.com/alicepoulaincafe',
   directions: 'https://www.google.com/maps/dir/?api=1&destination=66VR%2BFJ%20Austin%2C%20Texas',
-  map: 'https://maps.google.com/maps?q=Alice%20Poulain%20Cafe%202214%20S%201st%20St%20Austin&z=15&output=embed',
   hoursSource: 'https://toast.app/r/alice-poulain-cafe-2214-south-1st-street/order',
 }
 
@@ -14,6 +13,7 @@ export const links = [
   ['Home', 'home'],
   ['Our Story', 'story'],
   ['Menu', 'menu'],
+  ['The Café', 'cafe-moments'],
   ['Gallery', 'gallery'],
   ['Visit Us', 'visit'],
 ] as const
@@ -43,7 +43,6 @@ export const photos = {
 } satisfies Record<string, Photo>
 
 export const gallery = [photos.galleryRoom, photos.pour, photos.powderedPastries, photos.sharedCoffee]
-export const instagramPhotos = [photos.espresso, photos.room, photos.pastry, photos.sharedCoffee]
 
 export const sampleMenu: MenuItem[] = [
   { id: 'coffee-1', name: 'Café Crème', category: 'Coffee', description: 'Espresso softened with silky steamed milk.', price: 5.5, image: photos.cup.src, featured: true, dietary: ['Contains milk'] },

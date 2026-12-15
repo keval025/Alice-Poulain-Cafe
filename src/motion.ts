@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent, type RefObject } from 'react'
-import { links } from './content'
+import { type links } from './content'
 
 const reducedMotionQuery = '(prefers-reduced-motion: reduce)'
 const desktopMotionQuery = '(min-width: 821px)'
@@ -53,20 +53,19 @@ export function useMotionMode() {
 export function usePageMotion(
   mainRef: RefObject<HTMLElement | null>,
   headerRef: RefObject<HTMLElement | null>,
-  progressRef: RefObject<HTMLDivElement | null>,
   mode: MotionMode,
+  items: ReadonlyArray<typeof links[number]>,
 ) {
   const [navigation, setNavigation] = useState<{ scrolled: boolean; active: SectionId }>({ scrolled: false, active: 'home' })
 
   useEffect(() => {
     const main = mainRef.current
     const header = headerRef.current
-    const progress = progressRef.current
-    if (!main || !header || !progress) return
+    if (!main || !header) return
 
     const root = document.documentElement
     const hero = main.querySelector<HTMLElement>('.hero-media')
-    const sections = links.flatMap(([, id]) => {
+    const sections = items.flatMap(([, id]) => {
       const element = main.querySelector<HTMLElement>('#' + id)
       return element ? [{ id, element, top: 0 }] : []
     })
@@ -102,7 +101,6 @@ export function usePageMotion(
         setNavigation({ active: current, scrolled })
       }
 
-      progress?.style.setProperty('--progress', String(scrollDistance > 0 ? Math.min(position / scrollDistance, 1) : 0))
       const offset = mode === 'full' ? Math.min(position * .045, 24) : 0
       if (offset !== parallax) {
         hero?.style.setProperty('--hero-parallax', offset + 'px')
@@ -136,9 +134,8 @@ export function usePageMotion(
       window.removeEventListener('resize', invalidate)
       window.removeEventListener('pageshow', invalidate)
       hero?.style.removeProperty('--hero-parallax')
-      progress.style.removeProperty('--progress')
     }
-  }, [mainRef, headerRef, progressRef, mode])
+  }, [mainRef, headerRef, mode, items])
 
   return navigation
 }
@@ -263,7 +260,7 @@ export function useScrollEssay(sectionRef: RefObject<HTMLElement | null>, mode: 
   }, [mode, sectionRef])
 }
 
-export function usePointerMotion<T extends HTMLElement>(effect: 'magnet' | 'cue' | 'tilt') {
+export function usePointerMotion<T extends HTMLElement>(effect: 'cue' | 'tilt') {
   const pointer = useRef<{ target: T; rect: DOMRect; scrollX: number; scrollY: number } | null>(null)
   const position = useRef({ x: 0, y: 0 })
   const frame = useRef(0)
@@ -317,9 +314,8 @@ export function usePointerMotion<T extends HTMLElement>(effect: 'magnet' | 'cue'
       } else {
         const horizontal = Math.max(-1, Math.min(1, x / rect.width * 2 - 1))
         const vertical = Math.max(-1, Math.min(1, y / rect.height * 2 - 1))
-        const unit = effect === 'tilt' ? 'deg' : 'px'
-        target.style.setProperty('--pointer-x', horizontal * 6 + unit)
-        target.style.setProperty('--pointer-y', vertical * 4 + unit)
+        target.style.setProperty('--pointer-x', horizontal * 3.5 + 'deg')
+        target.style.setProperty('--pointer-y', vertical * 2.5 + 'deg')
       }
       target.dataset.pointerActive = ''
     })

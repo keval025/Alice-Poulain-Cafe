@@ -115,41 +115,17 @@
   [data-motion="full"] .gallery-frame button:is(:hover, :focus-visible) img { transform: scale(1.045); }
 }
 
-.instagram {
-  padding-block: clamp(2.75rem, 6vw, 6rem) var(--section-space);
-}
-.instagram-heading {
+.instagram { background: var(--ivory); }
+.instagram-line {
   display: flex;
-  align-items: baseline;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  gap: var(--space-1) var(--space-4);
-  padding-bottom: var(--space-3);
-  margin-bottom: var(--space-4);
-  border-bottom: 1px solid var(--rule);
+  gap: 0 var(--space-3);
+  padding-block: var(--space-3);
 }
-.instagram-heading h2 { font-size: clamp(2.5rem, 1.5rem + 3vw, 4.75rem); }
-.instagram-heading .text-link { min-height: var(--touch); font-size: var(--type-small); }
-.instagram-heading .sample-note { flex-basis: 100%; }
-.instagram-strip {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  gap: clamp(.55rem, 2.25vw, 2rem);
-  overflow-x: auto;
-  overscroll-behavior-inline: contain;
-  scrollbar-width: thin;
-  scrollbar-color: var(--rule) transparent;
-  padding: var(--space-1) var(--space-1) var(--space-4);
-}
-.instagram-strip figure {
-  min-width: 0;
-  border: 1px solid var(--rule);
-  padding: var(--space-2) var(--space-2) var(--space-4);
-  background: var(--cream);
-}
-.instagram-strip figure:nth-child(even) { margin-top: var(--space-4); }
-.instagram-strip .gallery-image { aspect-ratio: 1.1; }
+.instagram-line h2 { font-size: clamp(1.55rem, 1.3rem + .5vw, 2rem); }
+.instagram-line .text-link { min-height: var(--touch); font-size: var(--type-small); }
 
 .modal.lightbox {
   position: fixed;
@@ -244,10 +220,6 @@
 }
 @media (max-width: 690px) {
   .gallery.section-space:not(:has(.gallery-frame)) { padding-bottom: var(--space-4); }
-  .gallery:not(:has(.gallery-frame)) + .instagram { padding-top: var(--space-4); }
-  .instagram-strip { grid-auto-columns: clamp(8.5rem, 56vw, 16rem); scroll-padding-inline: var(--space-1); scroll-snap-type: inline proximity; }
-  .instagram-strip figure { scroll-snap-align: start; }
-  .instagram-strip figure:nth-child(even) { margin: 0; }
   .lightbox-controls { gap: var(--space-2); }
 }
 @media (max-height: 480px) and (orientation: landscape) {

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { Instagram, Maximize2 } from 'lucide-react'
-import { cafe, instagramPhotos } from './content'
+import { cafe } from './content'
 import { type useGallery } from './data'
 import { Eyebrow, RevealLines } from './ui'
 import { usePointerMotion } from './motion'
@@ -62,7 +62,6 @@ export function Gallery({ gallery }: { gallery: GallerySource }) {
           gallery.retry()
         }}>Try again</button>
       </div>}
-      {gallery.status === 'unavailable' && <p>Gallery photographs are currently unavailable.</p>}
       <div className="gallery-grid">
         {spreads.map((spread, number) => <div className="gallery-spread" key={number}>
           {spread.map((photo, position) => {
@@ -89,20 +88,11 @@ export function Gallery({ gallery }: { gallery: GallerySource }) {
   </section>
 }
 
-export function InstagramSection({ gallery }: { gallery: GallerySource }) {
-  const demo = import.meta.env.CAFE_DEV_SAMPLES && gallery.status === 'demo'
-  const curated = gallery.status === 'ready' ? gallery.items.slice(0, 4) : demo ? instagramPhotos : []
-
-  return <section className="instagram wrap" aria-labelledby="instagram-title">
-    <div className="instagram-heading">
-      <h2 id="instagram-title">A Little More <em>Alice.</em></h2>
-      <a className="text-link" href={cafe.instagram} target="_blank" rel="noreferrer"><Instagram size={18} aria-hidden="true" /> @alicepoulaincafe</a>
-      {demo && <p className="sample-note">Illustrative photography</p>}
+export function InstagramSection({ galleryFallback }: { galleryFallback: boolean }) {
+  return <section className="instagram" id={galleryFallback ? 'gallery' : undefined} tabIndex={galleryFallback ? -1 : undefined} aria-labelledby="instagram-title">
+    <div className="wrap instagram-line">
+      <h2 id="instagram-title">On Instagram</h2>
+      <a className="text-link" href={cafe.instagram} target="_blank" rel="noreferrer"><Instagram size={17} aria-hidden="true" /> @alicepoulaincafe</a>
     </div>
-    {curated.length > 0 && <div className="instagram-strip" role="region" aria-label="Curated photographs" tabIndex={0}>
-      {curated.map((photo, index) => <figure key={photo.src + index}>
-        <GalleryImage photo={photo} sizes="(max-width: 690px) 55vw, (max-width: 1510px) 21vw, 315px" />
-      </figure>)}
-    </div>}
   </section>
 }
